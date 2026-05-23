@@ -1,0 +1,571 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Falas Públicas — Submeter Informação</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;800&family=JetBrains+Mono:wght@300;400&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#0e0e0f;--surface:#161618;--surface2:#1e1e21;--surface3:#252528;--border:#2a2a2e;--border2:#404046;--red:#e74c3c;--red-dim:#c0392b;--text:#f0ece6;--text-dim:#c8c3bc;--text-muted:#9a9590;--green:#2ecc71;--green-bg:#0a1f14;--mono:'JetBrains Mono',monospace;--sans:'Syne',sans-serif;--radius:3px;}
+*{box-sizing:border-box;margin:0;padding:0;}
+body{background:var(--bg);color:var(--text);font-family:var(--sans);font-size:15px;min-height:100vh;}
+.header{background:var(--surface);border-bottom:1px solid var(--border);padding:14px 32px;display:flex;align-items:center;justify-content:space-between;}
+.header-title{font-weight:800;font-size:15px;letter-spacing:-0.02em;}.header-title span{color:var(--red);}
+.header-back{font-family:var(--mono);font-size:10px;letter-spacing:0.1em;text-transform:uppercase;color:var(--text-muted);text-decoration:none;}
+.header-back:hover{color:var(--text);}
+.page{max-width:680px;margin:0 auto;padding:48px 24px 80px;}
+.intro{margin-bottom:32px;padding-bottom:24px;border-bottom:1px solid var(--border);}
+.intro h1{font-size:22px;font-weight:800;letter-spacing:-0.02em;margin-bottom:8px;}
+.intro p{font-size:13px;color:var(--text-dim);line-height:1.7;margin-bottom:6px;}
+.section-title{font-family:var(--mono);font-size:9px;letter-spacing:0.2em;text-transform:uppercase;color:var(--text-muted);font-weight:600;padding-bottom:8px;border-bottom:1px solid var(--border);margin:24px 0 14px;}
+.form-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:14px;}
+.form-grid.single{grid-template-columns:1fr;}
+.field{display:flex;flex-direction:column;gap:6px;}
+label{font-family:var(--mono);font-size:10px;letter-spacing:0.1em;text-transform:uppercase;color:var(--text-dim);font-weight:600;display:flex;align-items:center;gap:6px;}
+.req{color:var(--red);}.hint{color:var(--text-muted);font-size:9px;text-transform:none;font-style:italic;}
+input[type="text"],input[type="datetime-local"],textarea,select{background:var(--surface2);border:1px solid var(--border);border-radius:var(--radius);color:var(--text);font-family:var(--sans);font-size:13px;padding:8px 10px;outline:none;transition:border-color 0.15s;width:100%;}
+input:focus,textarea:focus,select:focus{border-color:var(--border2);}
+input::placeholder,textarea::placeholder{color:var(--text-muted);}
+textarea{resize:vertical;min-height:80px;line-height:1.5;}
+.ac-wrap{position:relative;}
+.ac-list{position:absolute;top:calc(100% + 2px);left:0;right:0;background:var(--surface2);border:1px solid var(--border2);border-radius:var(--radius);z-index:200;overflow:hidden;box-shadow:0 8px 24px rgba(0,0,0,0.4);display:none;}
+.ac-item{padding:8px 12px;cursor:pointer;display:flex;align-items:center;gap:10px;border-bottom:1px solid var(--border);transition:background 0.1s;}
+.ac-item:last-child{border-bottom:none;}.ac-item:hover{background:var(--surface3);}
+.ac-id{font-family:var(--mono);font-size:10px;color:var(--text-muted);flex-shrink:0;}
+.ac-name{font-size:13px;color:var(--text);}
+.ac-sub{font-family:var(--mono);font-size:10px;color:var(--text-dim);margin-left:auto;}
+.selected-pill{background:var(--surface3);border:1px solid var(--border2);border-radius:var(--radius);padding:6px 10px;display:flex;align-items:center;gap:8px;margin-top:4px;}
+.pill-id{font-family:var(--mono);font-size:10px;color:#8080cc;}
+.pill-name{font-size:12px;color:var(--text-dim);}
+.pill-clear{margin-left:auto;background:none;border:none;color:var(--text-muted);cursor:pointer;font-size:14px;padding:0 2px;}
+.pill-clear:hover{color:var(--red);}
+.add-btn{font-family:var(--mono);font-size:9px;letter-spacing:0.08em;text-transform:uppercase;color:var(--text-muted);background:var(--surface3);border:1px solid var(--border);border-radius:2px;padding:4px 10px;cursor:pointer;transition:all 0.15s;white-space:nowrap;}
+.add-btn:hover{color:var(--text);border-color:var(--border2);}
+.tipo-tabs{display:flex;gap:2px;margin-bottom:20px;}
+.tipo-tab{flex:1;text-align:center;padding:9px;background:var(--surface2);border:1px solid var(--border);border-radius:2px;cursor:pointer;font-family:var(--mono);font-size:10px;letter-spacing:0.08em;text-transform:uppercase;color:var(--text-muted);transition:all 0.15s;}
+.tipo-tab:hover{color:var(--text);}.tipo-tab.active{background:var(--red-dim);border-color:var(--red);color:var(--text);}
+.field-block{display:none;}.field-block.active{display:block;}
+.code-field{display:none;margin-top:16px;}.code-field.visible{display:block;}
+.submit-row{display:flex;align-items:center;gap:14px;margin-top:28px;padding-top:24px;border-top:1px solid var(--border);}
+.btn-submit{background:var(--red-dim);border:1px solid var(--red);color:white;font-family:var(--mono);font-size:11px;letter-spacing:0.1em;text-transform:uppercase;padding:10px 24px;border-radius:var(--radius);cursor:pointer;transition:all 0.15s;}
+.btn-submit:hover{background:var(--red);}.btn-submit:disabled{opacity:0.4;cursor:not-allowed;}
+.status{font-family:var(--mono);font-size:11px;color:var(--text-muted);}.status.ok{color:var(--green);}.status.err{color:var(--red);}
+.success-box{display:none;background:var(--green-bg);border:1px solid #1a3a20;border-radius:3px;padding:24px;text-align:center;margin-top:24px;}
+.success-box h2{font-size:18px;color:var(--green);margin-bottom:8px;}
+.success-box p{font-family:var(--mono);font-size:11px;color:var(--text-muted);line-height:1.6;}
+.dup-warning{display:none;background:#1a1200;border:1px solid #3d2800;border-radius:3px;padding:14px;margin-top:16px;font-family:var(--mono);font-size:11px;color:#f39c12;line-height:1.6;}
+.modal-overlay{position:fixed;inset:0;background:rgba(0,0,0,0.7);z-index:500;display:none;align-items:center;justify-content:center;backdrop-filter:blur(2px);}
+.modal-overlay.open{display:flex;}
+.modal{background:var(--surface);border:1px solid var(--border2);border-radius:4px;width:520px;max-width:95vw;max-height:90vh;overflow-y:auto;padding:24px;}
+.modal-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:16px;}
+.modal-title{font-family:var(--mono);font-size:10px;letter-spacing:0.15em;text-transform:uppercase;color:var(--text-dim);}
+.modal-close{background:none;border:none;color:var(--text-muted);cursor:pointer;font-size:18px;}
+.modal-id{font-family:var(--mono);font-size:14px;font-weight:700;color:#8080cc;margin-bottom:14px;}
+.modal-footer{display:flex;gap:10px;margin-top:18px;padding-top:14px;border-top:1px solid var(--border);}
+.btn-modal-save{background:var(--red-dim);border:1px solid var(--red);color:white;font-family:var(--mono);font-size:10px;letter-spacing:0.1em;text-transform:uppercase;padding:8px 18px;border-radius:var(--radius);cursor:pointer;}
+.btn-modal-cancel{background:none;border:1px solid var(--border);color:var(--text-muted);font-family:var(--mono);font-size:10px;letter-spacing:0.1em;text-transform:uppercase;padding:8px 18px;border-radius:var(--radius);cursor:pointer;}
+.tag-picker{display:flex;flex-wrap:wrap;gap:6px;padding:10px 12px;background:var(--surface2);border:1px solid var(--border);border-radius:var(--radius);min-height:44px;margin-top:4px;}
+.tag-chip{font-family:var(--mono);font-size:11px;font-weight:700;letter-spacing:0.05em;padding:5px 12px;border-radius:3px;cursor:pointer;transition:all 0.15s;border:none;user-select:none;color:rgba(255,255,255,0.82);filter:brightness(0.5);}
+.tag-chip.active{color:#fff;filter:brightness(1);}
+@media(max-width:600px){.form-grid{grid-template-columns:1fr;}.page{padding:32px 16px 64px;}.tipo-tabs{flex-direction:column;}}
+</style>
+</head>
+<body>
+<div class="header">
+  <div class="header-title">Falas <span>Públicas</span></div>
+  <a class="header-back" href="/">← arquivo</a>
+</div>
+<div class="page">
+  <div class="intro">
+    <h1>Submeter Informação</h1>
+    <p>Encontrou conteúdo de discurso de ódio documentável? Utilize este formulário para nos enviar a informação. Todas as submissões são revistas pela equipe antes de serem publicadas.</p>
+    <p style="color:var(--text-muted);font-size:12px;">Apenas fontes publicamente acessíveis. Não submeta informação privada.</p>
+  </div>
+  <div class="section-title">Tipo de Submissão</div>
+  <div class="tipo-tabs">
+    <div class="tipo-tab active" data-tipo="perfil">Perfil</div>
+    <div class="tipo-tab" data-tipo="conteudo">Conteúdo</div>
+    <div class="tipo-tab" data-tipo="interacao">Interação</div>
+  </div>
+  <div class="field-block active" id="block-perfil">
+    <div class="form-grid">
+      <div class="field"><label>Nome da Conta <span class="req">*</span></label><input type="text" id="s-p-nome" placeholder="Como aparece na plataforma"></div>
+      <div class="field"><label>Nome Real <span class="hint">se identificado</span></label><input type="text" id="s-p-nome-real" placeholder="Nome legal"></div>
+    </div>
+    <div class="form-grid">
+      <div class="field"><label>Plataforma <span class="req">*</span></label>
+        <select id="s-p-plataforma"><option value="">seleccionar…</option><option>instagram</option><option>twitter</option><option>facebook</option><option>youtube</option><option>tiktok</option><option>telegram</option><option>threads</option><option>outro</option></select>
+      </div>
+      <div class="field"><label>Handle / @</label><input type="text" id="s-p-handle" placeholder="sem o @"></div>
+    </div>
+    <div class="form-grid single"><div class="field"><label>URL do Perfil <span class="req">*</span></label><input type="text" id="s-p-url" placeholder="https://www.instagram.com/handle"></div></div>
+    <div class="form-grid single"><div class="field"><label>Descrição</label><textarea id="s-p-desc" placeholder="Comportamento observado, contexto…"></textarea></div></div>
+    <div class="field" style="margin-top:4px"><label class="tag-picker-label">Tags <span class="hint">ideologias identificadas</span></label><div class="tag-picker" id="s-p-tags"></div></div>
+  </div>
+  <div class="field-block" id="block-conteudo">
+    <div class="form-grid single"><div class="field"><label>URL do Conteúdo <span class="req">*</span></label><input type="text" id="s-c-url" placeholder="https://…"></div></div>
+    <div class="form-grid">
+      <div class="field"><label>Plataforma <span class="req">*</span></label>
+        <select id="s-c-plataforma"><option value="">seleccionar…</option><option>instagram</option><option>twitter</option><option>facebook</option><option>youtube</option><option>tiktok</option><option>telegram</option><option>threads</option><option>outro</option></select>
+      </div>
+      <div class="field"><label>Data de Captura</label><input type="datetime-local" id="s-c-data"></div>
+    </div>
+    <div class="field" style="margin-bottom:14px">
+      <label>Autor <span class="hint">quem publicou</span> <button class="add-btn" type="button" onclick="openModal('s-c-autor')">+ criar perfil</button></label>
+      <div class="ac-wrap"><input type="text" id="s-c-autor-search" placeholder="pesquisar por nome ou @handle…" autocomplete="off"><div class="ac-list" id="s-c-autor-ac"></div></div>
+      <div class="selected-pill" id="s-c-autor-pill" style="display:none"><span class="pill-id" id="s-c-autor-id"></span><span class="pill-name" id="s-c-autor-name"></span><button class="pill-clear" onclick="clearSel('s-c-autor')">×</button></div>
+    </div>
+    <div class="field" style="margin-bottom:14px">
+      <label>Contexto <span class="hint">perfil onde foi publicado</span> <button class="add-btn" type="button" onclick="openModal('s-c-contexto')">+ criar perfil</button></label>
+      <div class="ac-wrap"><input type="text" id="s-c-contexto-search" placeholder="pesquisar por nome ou @handle…" autocomplete="off"><div class="ac-list" id="s-c-contexto-ac"></div></div>
+      <div class="selected-pill" id="s-c-contexto-pill" style="display:none"><span class="pill-id" id="s-c-contexto-id"></span><span class="pill-name" id="s-c-contexto-name"></span><button class="pill-clear" onclick="clearSel('s-c-contexto')">×</button></div>
+    </div>
+    <div class="form-grid single"><div class="field"><label>Transcrição <span class="hint">texto exato</span></label><textarea id="s-c-transcricao" placeholder="Transcreva literalmente…"></textarea></div></div>
+    <div class="form-grid single"><div class="field"><label>Descrição <span class="hint">notas adicionais</span></label><textarea id="s-c-desc" placeholder="Contexto, relevância…"></textarea></div></div>
+    <div class="field" style="margin-top:4px"><label class="tag-picker-label">Tags <span class="hint">ideologias identificadas</span></label><div class="tag-picker" id="s-c-tags"></div></div>
+  </div>
+  <div class="field-block" id="block-interacao">
+    <div class="form-grid">
+      <div class="field"><label>Tipo <span class="req">*</span></label>
+        <select id="s-i-tipo" onchange="updateITarget()"><option value="">seleccionar…</option><option value="curtida">Curtida / Like</option><option value="compartilhamento">Compartilhamento / Share</option><option value="seguimento">Follow</option></select>
+      </div>
+      <div class="field"><label>Data de Captura</label><input type="datetime-local" id="s-i-data"></div>
+    </div>
+    <div class="field" style="margin-bottom:14px">
+      <label>Autor da Interação <span class="req">*</span> <button class="add-btn" type="button" onclick="openModal('s-i-autor')">+ criar perfil</button></label>
+      <div class="ac-wrap"><input type="text" id="s-i-autor-search" placeholder="pesquisar por nome ou @handle…" autocomplete="off"><div class="ac-list" id="s-i-autor-ac"></div></div>
+      <div class="selected-pill" id="s-i-autor-pill" style="display:none"><span class="pill-id" id="s-i-autor-id"></span><span class="pill-name" id="s-i-autor-name"></span><button class="pill-clear" onclick="clearSel('s-i-autor')">×</button></div>
+    </div>
+    <div class="field" id="s-i-conteudo-field" style="margin-bottom:14px">
+      <label>Conteúdo Alvo <span class="req">*</span></label>
+      <div class="ac-wrap"><input type="text" id="s-i-conteudo-search" placeholder="pesquisar por título ou ID…" autocomplete="off"><div class="ac-list" id="s-i-conteudo-ac"></div></div>
+      <div class="selected-pill" id="s-i-conteudo-pill" style="display:none"><span class="pill-id" id="s-i-conteudo-id"></span><span class="pill-name" id="s-i-conteudo-name"></span><button class="pill-clear" onclick="clearSel('s-i-conteudo')">×</button></div>
+    </div>
+    <div class="field" id="s-i-destino-field" style="display:none;margin-bottom:14px">
+      <label>Perfil Seguido <span class="req">*</span> <button class="add-btn" type="button" onclick="openModal('s-i-destino')">+ criar perfil</button></label>
+      <div class="ac-wrap"><input type="text" id="s-i-destino-search" placeholder="pesquisar por nome ou @handle…" autocomplete="off"><div class="ac-list" id="s-i-destino-ac"></div></div>
+      <div class="selected-pill" id="s-i-destino-pill" style="display:none"><span class="pill-id" id="s-i-destino-id"></span><span class="pill-name" id="s-i-destino-name"></span><button class="pill-clear" onclick="clearSel('s-i-destino')">×</button></div>
+    </div>
+    <div class="form-grid single"><div class="field"><label>URL de Evidência</label><input type="text" id="s-i-url" placeholder="https://…"></div></div>
+    <div class="field" style="margin-top:4px"><label class="tag-picker-label">Tags <span class="hint">ideologias identificadas</span></label><div class="tag-picker" id="s-i-tags"></div></div>
+  </div>
+  <div class="code-field" id="code-field">
+    <div class="section-title">Código de Acesso</div>
+    <div class="field"><label>Código <span class="req">*</span></label><input type="password" id="s-codigo" placeholder="Código de acesso"></div>
+  </div>
+  <div class="dup-warning" id="dup-warning"></div>
+  <div class="submit-row">
+    <button class="btn-submit" id="s-submit" onclick="submitForm()">Enviar Submissão</button>
+    <span class="status" id="s-status"></span>
+  </div>
+  <div id="result-box" style="display:none;margin-top:24px;">
+    <div id="send-ok" style="display:none;background:var(--green-bg);border:1px solid #1a3a20;border-radius:3px;padding:20px;margin-bottom:16px;">
+      <div style="font-family:var(--mono);font-size:9px;letter-spacing:0.15em;text-transform:uppercase;color:var(--green);margin-bottom:6px;">Submissão enviada</div>
+      <div style="font-family:var(--mono);font-size:13px;color:var(--text);margin-bottom:4px;">ID de seguimento: <strong id="tracking-id"></strong></div>
+      <div style="font-family:var(--mono);font-size:11px;color:var(--text-muted);">Guarde este ID para verificar o estado da sua submissão em <a href="/status" style="color:var(--green);">/status</a></div>
+    </div>
+    <div id="send-fail" style="display:none;background:#1a1200;border:1px solid #3d2800;border-radius:3px;padding:20px;margin-bottom:16px;">
+      <div style="font-family:var(--mono);font-size:9px;letter-spacing:0.15em;text-transform:uppercase;color:var(--amber);margin-bottom:6px;">Submissão gerada — envio automático falhou</div>
+      <div style="font-family:var(--mono);font-size:13px;color:var(--text);margin-bottom:4px;">ID de seguimento: <strong id="tracking-id-fail"></strong></div>
+      <div style="font-family:var(--mono);font-size:11px;color:var(--text-muted);">Copie a string abaixo e envie para <strong>falaspublicas@proton.me</strong>.</div>
+    </div>
+    <div id="encoded-area" style="display:none;margin-bottom:16px;">
+      <textarea id="encoded-string" readonly style="font-family:var(--mono);font-size:10px;background:var(--surface2);border:1px solid var(--border);color:var(--text-dim);padding:10px;width:100%;height:80px;resize:none;border-radius:2px;" onclick="this.select()"></textarea>
+      <button onclick="copyEncoded()" style="margin-top:6px;background:var(--surface2);border:1px solid var(--border2);color:var(--text-dim);font-family:var(--mono);font-size:10px;letter-spacing:0.08em;text-transform:uppercase;padding:8px 16px;border-radius:2px;cursor:pointer;">copiar string</button>
+    </div>
+    <div style="display:flex;gap:8px;">
+       <button onclick="nextSubmission()" style="background:none;border:1px solid var(--border);color:var(--text-muted);font-family:var(--mono);font-size:10px;letter-spacing:0.08em;text-transform:uppercase;padding:8px 16px;border-radius:2px;cursor:pointer;flex:1;">+ submeter outro</button>
+       <button onclick="finishAndReset()" style="background:none;border:1px solid var(--border);color:var(--text-muted);font-family:var(--mono);font-size:10px;letter-spacing:0.08em;text-transform:uppercase;padding:8px 16px;border-radius:2px;cursor:pointer;flex:1;">finalizar</button>
+    </div>
+  </div>
+</div>
+<div class="modal-overlay" id="modal-overlay">
+  <div class="modal">
+    <div class="modal-header"><span class="modal-title">Criar Novo Perfil</span><button class="modal-close" onclick="closeModal()">×</button></div>
+    <div class="modal-id" id="modal-id">…</div>
+    <div class="form-grid">
+      <div class="field"><label>Nome da Conta <span class="req">*</span></label><input type="text" id="m-nome" placeholder="Como aparece na plataforma"></div>
+      <div class="field"><label>Nome Real</label><input type="text" id="m-nome-real" placeholder="Nome legal"></div>
+    </div>
+    <div class="form-grid">
+      <div class="field"><label>Plataforma <span class="req">*</span></label>
+        <select id="m-plataforma"><option value="">seleccionar…</option><option>instagram</option><option>twitter</option><option>facebook</option><option>youtube</option><option>tiktok</option><option>telegram</option><option>threads</option><option>outro</option></select>
+      </div>
+      <div class="field"><label>Handle / @</label><input type="text" id="m-handle" placeholder="sem o @"></div>
+    </div>
+    <div class="form-grid single"><div class="field"><label>URL do Perfil <span class="req">*</span></label><input type="text" id="m-url" placeholder="https://…"></div></div>
+    <div class="modal-footer">
+      <button class="btn-modal-save" id="modal-save-btn">Criar Perfil</button>
+      <button class="btn-modal-cancel" onclick="closeModal()">Cancelar</button>
+      <span class="status" id="modal-status"></span>
+    </div>
+  </div>
+</div>
+<script>
+const API='';
+const DISCORD_WEBHOOK='https://discordapp.com/api/webhooks/1501796010714992732/PaAWKREkutFt8cgWG-FlJellHGkT0CZ_lx5bdtbuANsFLrhFiLpKCa_CE3GmrTJF9cCm'; // cola aqui o URL: https://discord.com/api/webhooks/...
+let sel={}, modalTarget=null, modalSaving=false, curTipo='perfil';
+
+// ── Tag picker ────────────────────────────────────────────────────────────────
+const TAG_FALLBACK = [
+  {slug:"nazismo",label:"Nazismo",cor:"#cc1111"},
+  {slug:"fascismo",label:"Fascismo",cor:"#8b4513"},
+  {slug:"racismo",label:"Racismo",cor:"#d35400"},
+  {slug:"capacitismo",label:"Capacitismo",cor:"#9b59b6"},
+  {slug:"sionismo",label:"Sionismo",cor:"#c8960c"},
+  {slug:"lgbtfobia",label:"LGBTfobia",cor:"#e91e8c"},
+  {slug:"misoginia",label:"Misoginia",cor:"#fd79a8"},
+  {slug:"aporofobia",label:"Aporofobia",cor:"#2ecc71"},
+  {slug:"islamofobia",label:"Islamofobia",cor:"#27ae60"},
+  {slug:"antissemitismo",label:"Antissemitismo",cor:"#8e44ad"},
+  {slug:"xenofobia",label:"Xenofobia",cor:"#17a2b8"},
+  {slug:"extrema-direita",label:"Extrema-Direita",cor:"#e67e22"},
+  {slug:"negacionismo",label:"Negacionismo",cor:"#3498db"},
+];
+let allTags = TAG_FALLBACK;
+const activeTags = {p:new Set(), c:new Set(), i:new Set()};
+
+function renderTagPicker(pickerId, blockKey){
+  const el = document.getElementById(pickerId);
+  if(!el) return;
+  el.innerHTML = '';
+  allTags.forEach(tag => {
+    const chip = document.createElement('button');
+    chip.className = 'tag-chip';
+    chip.textContent = tag.label;
+    chip.style.background = tag.cor;
+    chip.dataset.slug = tag.slug;
+    chip.addEventListener('click', () => {
+      if(activeTags[blockKey].has(tag.slug)){
+        activeTags[blockKey].delete(tag.slug);
+        chip.classList.remove('active');
+        chip.style.boxShadow = '';
+      } else {
+        activeTags[blockKey].add(tag.slug);
+        chip.classList.add('active');
+        chip.style.boxShadow = `0 0 10px ${tag.cor}99, 0 0 3px ${tag.cor}66`;
+      }
+    });
+    el.appendChild(chip);
+  });
+}
+
+async function loadTags(){
+  try {
+    const r = await fetch('/api/tags');
+    if(r.ok){ allTags = await r.json(); }
+  } catch(e){ /* use fallback */ }
+  renderTagPicker('s-p-tags', 'p');
+  renderTagPicker('s-c-tags', 'c');
+  renderTagPicker('s-i-tags', 'i');
+}
+
+document.querySelectorAll('.tipo-tab').forEach(t=>t.addEventListener('click',()=>{
+  document.querySelectorAll('.tipo-tab').forEach(x=>x.classList.remove('active'));
+  document.querySelectorAll('.field-block').forEach(x=>x.classList.remove('active'));
+  t.classList.add('active'); curTipo=t.dataset.tipo;
+  document.getElementById('block-'+curTipo).classList.add('active');
+}));
+
+function updateITarget(){
+  const s=document.getElementById('s-i-tipo').value==='seguimento';
+  document.getElementById('s-i-conteudo-field').style.display=s?'none':'';
+  document.getElementById('s-i-destino-field').style.display=s?'':'none';
+}
+
+function exHandle(url){
+  if(!url) return null;
+  try{ const n=/^https?:\/\//i.test(url)?url:'https://'+url; const parts=new URL(n).pathname.split('/').filter(Boolean); return parts[0]?parts[0].replace(/^@/,''):null; }catch{return null;}
+}
+
+['s-p-url','m-url'].forEach(uid=>{
+  const hid={'s-p-url':'s-p-handle','m-url':'m-handle'}[uid];
+  document.getElementById(uid).addEventListener('change',()=>{
+    const h=document.getElementById(hid);
+    if(!h.value.trim()){const ex=exHandle(document.getElementById(uid).value.trim()); if(ex){h.value=ex;h.style.borderColor='var(--green)';setTimeout(()=>h.style.borderColor='',1500);}}
+  });
+});
+
+function setupAC(inp,acEl,key,ep){
+  const i=document.getElementById(inp),a=document.getElementById(acEl);
+  if(!i||!a) return;
+  let deb;
+  i.addEventListener('input',()=>{
+    clearTimeout(deb); const q=i.value.trim();
+    if(!q){a.style.display='none';return;}
+    deb=setTimeout(async()=>{
+      const r=await fetch(API+ep+'?q='+encodeURIComponent(q));
+      const res=await r.json();
+      renderAC(a,res.map(x=>({id:x.id,label:x.nome_da_conta||x.title||x.id,sub:x.usuario?'@'+x.usuario:(x.plataforma||'')})),item=>{a.style.display='none';i.value='';pickSel(key,item);});
+    },200);
+  });
+  document.addEventListener('click',e=>{if(!i.contains(e.target))a.style.display='none';});
+}
+
+function renderAC(a,res,pick){
+  a.innerHTML=''; if(!res.length){a.style.display='none';return;}
+  res.forEach(r=>{const d=document.createElement('div');d.className='ac-item';d.innerHTML='<span class="ac-id">'+r.id+'</span><span class="ac-name">'+r.label+'</span>'+(r.sub?'<span class="ac-sub">'+r.sub+'</span>':'');d.addEventListener('click',()=>pick(r));a.appendChild(d);});
+  a.style.display='block';
+}
+
+function pickSel(key,item){
+  sel[key]=item;
+  document.getElementById(key+'-pill').style.display='flex';
+  document.getElementById(key+'-id').textContent=item.id;
+  document.getElementById(key+'-name').textContent=item.label;
+}
+function clearSel(key){delete sel[key];document.getElementById(key+'-pill').style.display='none';}
+
+// Modal only works locally (needs /api/perfis and /api/next-id)
+async function openModal(tk){
+  if(!(window.location.hostname==='localhost'||window.location.hostname==='127.0.0.1')){
+    alert('A criação de perfis inline apenas está disponível na versão local. Por favor identifique o perfil pelo ID ou handle no campo de texto.');
+    return;
+  }
+  modalTarget=tk; modalSaving=false;
+  document.getElementById('modal-save-btn').disabled=false;
+  document.getElementById('modal-status').textContent='';
+  ['m-nome','m-nome-real','m-handle','m-url'].forEach(id=>{const e=document.getElementById(id);if(e)e.value='';});
+  document.getElementById('m-plataforma').value='';
+  try{const r=await fetch(API+'/api/next-id/perfil');document.getElementById('modal-id').textContent=(await r.json()).id;}catch{document.getElementById('modal-id').textContent='…';}
+  document.getElementById('modal-overlay').classList.add('open');
+}
+function closeModal(){if(modalSaving)return;document.getElementById('modal-overlay').classList.remove('open');modalTarget=null;}
+document.getElementById('modal-overlay').addEventListener('click',e=>{if(e.target===e.currentTarget)closeModal();});
+
+document.getElementById('modal-save-btn').addEventListener('click',async()=>{
+  const nome=document.getElementById('m-nome').value.trim(),plat=document.getElementById('m-plataforma').value,url=document.getElementById('m-url').value.trim();
+  if(!nome||!plat||!url){mst('preencha os campos obrigatórios','err');return;}
+  const btn=document.getElementById('modal-save-btn');
+  btn.disabled=true;modalSaving=true;mst('a criar…','');
+  const ctrl=new AbortController(),tout=setTimeout(()=>ctrl.abort(),15000);
+  const fd=new FormData();fd.append('nome_da_conta',nome);fd.append('plataforma',plat);fd.append('url_perfil',url);
+  fd.append('usuario',document.getElementById('m-handle').value.trim());
+  fd.append('nome_completo_real',document.getElementById('m-nome-real').value.trim());
+  fd.append('tags','[]');
+  try{
+    const r=await fetch(API+'/api/perfis',{method:'POST',body:fd,signal:ctrl.signal});clearTimeout(tout);
+    const d=await r.json();
+    if(d.ok){const h=document.getElementById('m-handle').value.trim();pickSel(modalTarget,{id:d.id,label:nome+(h?' @'+h:'')});modalSaving=false;closeModal();}
+    else throw new Error(d.error||'erro');
+  }catch(e){clearTimeout(tout);mst(e.name==='AbortError'?'tempo esgotado':e.message,'err');modalSaving=false;btn.disabled=false;}
+});
+function mst(m,t){const e=document.getElementById('modal-status');e.textContent=m;e.className='status'+(t?' '+t:'');}
+
+async function submitForm(){
+  let dados={};
+  if(curTipo==='perfil'){
+    const nome=document.getElementById('s-p-nome').value.trim(),url=document.getElementById('s-p-url').value.trim(),plat=document.getElementById('s-p-plataforma').value;
+    if(!nome||!url||!plat){st('preencha os campos obrigatórios','err');return;}
+    dados={tipo:'perfil',nome_da_conta:nome,plataforma:plat,url_perfil:url,
+      nome_completo_real:document.getElementById('s-p-nome-real').value.trim(),
+      usuario:document.getElementById('s-p-handle').value.trim(),
+      descricao:document.getElementById('s-p-desc').value.trim(),
+      tags:JSON.stringify([...activeTags.p])};
+  } else if(curTipo==='conteudo'){
+    const url=document.getElementById('s-c-url').value.trim(),plat=document.getElementById('s-c-plataforma').value;
+    if(!url||!plat){st('preencha os campos obrigatórios','err');return;}
+    const aLabel=sel['s-c-autor']?sel['s-c-autor'].label:'';
+    dados={tipo:'conteudo',url_origem:url,plataforma:plat,
+      capturado_em:document.getElementById('s-c-data').value,
+      transcricao:document.getElementById('s-c-transcricao').value.trim(),
+      descricao:document.getElementById('s-c-desc').value.trim(),tags:JSON.stringify([...activeTags.c]),
+      autor_id:sel['s-c-autor']?.id||null,contexto_id:sel['s-c-contexto']?.id||null,
+      title:[plat,aLabel,document.getElementById('s-c-data').value.slice(0,10)].filter(Boolean).join(' · ')||url};
+  } else if(curTipo==='interacao'){
+    const tipo=document.getElementById('s-i-tipo').value,autor=sel['s-i-autor'];
+    if(!tipo||!autor){st('preencha os campos obrigatórios','err');return;}
+    const isSeg=tipo==='seguimento';
+    if(isSeg&&!sel['s-i-destino']){st('seleccione o perfil seguido','err');return;}
+    if(!isSeg&&!sel['s-i-conteudo']){st('seleccione o conteúdo alvo','err');return;}
+    dados={tipo:'interacao',tipo_interacao:tipo,autor_id:autor.id,
+      capturado_em:document.getElementById('s-i-data').value,
+      url_evidencia:document.getElementById('s-i-url').value.trim(),
+      destino_id:isSeg?sel['s-i-destino'].id:null,
+      conteudo_id:!isSeg?sel['s-i-conteudo'].id:null,
+      tags:JSON.stringify([...activeTags.i])};
+  }
+
+  const btn=document.getElementById('s-submit');
+  btn.disabled=true; st('a gerar…','');
+
+  try{
+    const trackId=genTrackingId('S');
+    const payload={type:'submissao',id:trackId,timestamp:new Date().toISOString(),dados};
+    let encoded=await encodePayloadAsync(payload);
+
+    // Accumulate if user came from "+ submeter outro"
+    if(window._appendMode && window._accumulatedEncoded){
+      encoded = window._accumulatedEncoded + '||' + encoded;
+      window._appendMode = false;
+    }
+    window._lastEncoded = encoded;
+
+    // Try Discord webhook first
+    let sent = false;
+    if(DISCORD_WEBHOOK){
+      try{
+        const r = await fetch(DISCORD_WEBHOOK, {
+          method:'POST',
+          headers:{'Content-Type':'application/json'},
+          body:JSON.stringify({
+            content:`**${trackId}** — ${curTipo}\n\`\`\`\n${encoded}\n\`\`\``,
+            username:'Falas Públicas'
+          })
+        });
+        if(r.ok) sent = true;
+      }catch(e){}
+    }
+
+    document.getElementById('result-box').style.display='block';
+    if(sent){
+      document.getElementById('send-ok').style.display='block';
+      document.getElementById('send-fail').style.display='none';
+      document.getElementById('encoded-area').style.display='none';
+      document.getElementById('tracking-id').textContent=trackId;
+    } else {
+      document.getElementById('send-ok').style.display='none';
+      document.getElementById('send-fail').style.display='block';
+      document.getElementById('encoded-area').style.display='block';
+      document.getElementById('tracking-id-fail').textContent=trackId;
+      document.getElementById('encoded-string').value=encoded;
+    }
+    btn.disabled=false; st('','');
+  }catch(e){st(e.message,'err');btn.disabled=false;}
+}
+function st(m,t){const e=document.getElementById('s-status');e.textContent=m;e.className='status'+(t?' '+t:'');}
+
+function resetForm(){
+  document.getElementById('dup-warning').style.display='none';
+  const sBtn=document.getElementById('s-submit');
+  if(sBtn){sBtn.style.display='';sBtn.disabled=false;}
+  st('','');
+  sel={};
+  activeTags.p.clear(); activeTags.c.clear(); activeTags.i.clear();
+  document.querySelectorAll('.tag-picker .tag-chip.active').forEach(c=>c.classList.remove('active'));
+  document.querySelectorAll('.field-block input[type="text"], .field-block input[type="datetime-local"], .field-block textarea').forEach(el=>el.value='');
+  document.querySelectorAll('.field-block select').forEach(el=>el.value='');
+  document.querySelectorAll('.selected-pill').forEach(el=>el.style.display='none');
+  document.getElementById('s-i-conteudo-field').style.display='';
+  document.getElementById('s-i-destino-field').style.display='none';
+  const now=new Date(),off=now.getTimezoneOffset(),local=new Date(now.getTime()-off*60000).toISOString().slice(0,16);
+  ['s-c-data','s-i-data'].forEach(id=>{const e=document.getElementById(id);if(e)e.value=local;});
+}
+
+function copyEncoded(){
+  const ta=document.getElementById('encoded-string');
+  ta.select();
+  navigator.clipboard.writeText(ta.value).catch(()=>{});
+}
+
+// Accumulate current string and reset for next submission
+function nextSubmission(){
+  window._accumulatedEncoded = window._lastEncoded || '';
+  window._appendMode = true;
+  resetForm();
+}
+
+// Done — reset everything cleanly
+function finishAndReset(){
+  document.getElementById('result-box').style.display='none';
+  window._accumulatedEncoded = null;
+  window._appendMode = false;
+  resetForm();
+}
+
+// ── Pure JS encoding (no server needed) ───────────────────────────────────────
+function genTrackingId(prefix){
+  const chars='ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789';
+  let s='';for(let i=0;i<6;i++) s+=chars[Math.floor(Math.random()*chars.length)];
+  return `FP-${prefix}-${s}`;
+}
+
+function sha256hexPure(str){
+  var msg = unescape(encodeURIComponent(str));
+  var len = msg.length;
+  var bits = len * 8;
+  var K = [0x428a2f98,0x71374491,0xb5c0fbcf,0xe9b5dba5,0x3956c25b,0x59f111f1,0x923f82a4,0xab1c5ed5,0xd807aa98,0x12835b01,0x243185be,0x550c7dc3,0x72be5d74,0x80deb1fe,0x9bdc06a7,0xc19bf174,0xe49b69c1,0xefbe4786,0x0fc19dc6,0x240ca1cc,0x2de92c6f,0x4a7484aa,0x5cb0a9dc,0x76f988da,0x983e5152,0xa831c66d,0xb00327c8,0xbf597fc7,0xc6e00bf3,0xd5a79147,0x06ca6351,0x14292967,0x27b70a85,0x2e1b2138,0x4d2c6dfc,0x53380d13,0x650a7354,0x766a0abb,0x81c2c92e,0x92722c85,0xa2bfe8a1,0xa81a664b,0xc24b8b70,0xc76c51a3,0xd192e819,0xd6990624,0xf40e3585,0x106aa070,0x19a4c116,0x1e376c08,0x2748774c,0x34b0bcb5,0x391c0cb3,0x4ed8aa4a,0x5b9cca4f,0x682e6ff3,0x748f82ee,0x78a5636f,0x84c87814,0x8cc70208,0x90befffa,0xa4506ceb,0xbef9a3f7,0xc67178f2];
+  var hh = [0x6a09e667,0xbb67ae85,0x3c6ef372,0xa54ff53a,0x510e527f,0x9b05688c,0x1f83d9ab,0x5be0cd19];
+  msg += '\x80';
+  while((msg.length % 64) !== 56) msg += '\x00';
+  var words = [];
+  for(var i = 0; i < msg.length; i += 4){
+    words.push((msg.charCodeAt(i)<<24)|(msg.charCodeAt(i+1)<<16)|(msg.charCodeAt(i+2)<<8)|msg.charCodeAt(i+3));
+  }
+  words[words.length] = (bits / Math.pow(2,32)) >>> 0;
+  words[words.length] = bits >>> 0;
+  for(var bi = 0; bi < words.length; bi += 16){
+    var w = words.slice(bi, bi+16);
+    for(var t = 16; t < 64; t++){
+      var s0 = ((w[t-15]>>>7)|(w[t-15]<<25)) ^ ((w[t-15]>>>18)|(w[t-15]<<14)) ^ (w[t-15]>>>3);
+      var s1 = ((w[t-2]>>>17)|(w[t-2]<<15)) ^ ((w[t-2]>>>19)|(w[t-2]<<13)) ^ (w[t-2]>>>10);
+      w[t] = (w[t-16] + s0 + w[t-7] + s1) >>> 0;
+    }
+    var a=hh[0],b=hh[1],c=hh[2],d=hh[3],e=hh[4],f=hh[5],g=hh[6],h=hh[7];
+    for(var t = 0; t < 64; t++){
+      var S1 = ((e>>>6)|(e<<26)) ^ ((e>>>11)|(e<<21)) ^ ((e>>>25)|(e<<7));
+      var ch = (e & f) ^ (~e & g);
+      var temp1 = (h + S1 + ch + K[t] + w[t]) >>> 0;
+      var S0 = ((a>>>2)|(a<<30)) ^ ((a>>>13)|(a<<19)) ^ ((a>>>22)|(a<<10));
+      var maj = (a & b) ^ (a & c) ^ (b & c);
+      var temp2 = (S0 + maj) >>> 0;
+      h=g; g=f; f=e; e=(d + temp1)>>>0; d=c; c=b; b=a; a=(temp1 + temp2)>>>0;
+    }
+    hh[0]=(hh[0]+a)>>>0; hh[1]=(hh[1]+b)>>>0; hh[2]=(hh[2]+c)>>>0; hh[3]=(hh[3]+d)>>>0;
+    hh[4]=(hh[4]+e)>>>0; hh[5]=(hh[5]+f)>>>0; hh[6]=(hh[6]+g)>>>0; hh[7]=(hh[7]+h)>>>0;
+  }
+  var hex = '';
+  for(var i = 0; i < 8; i++) hex += ('0000000' + hh[i].toString(16)).slice(-8);
+  return hex.slice(0,12);
+}
+
+function sha256hex(str){
+  if(window.crypto && window.crypto.subtle){
+    return crypto.subtle.digest('SHA-256',new TextEncoder().encode(str)).then(function(buf){
+      return Array.from(new Uint8Array(buf)).map(function(b){return b.toString(16).padStart(2,'0');}).join('').slice(0,12);
+    });
+  }
+  return Promise.resolve(sha256hexPure(str));
+}
+
+function sortObjectKeys(obj){
+  if(Array.isArray(obj)) return obj.map(sortObjectKeys);
+  if(obj!==null && typeof obj==='object'){
+    const result={};
+    Object.keys(obj).sort().forEach(k=>{result[k]=sortObjectKeys(obj[k]);});
+    return result;
+  }
+  return obj;
+}
+
+async function encodePayloadAsync(data){
+  const sorted=JSON.stringify(sortObjectKeys(data));
+  const checksum=await sha256hex(sorted);
+  const withCheck={...data,checksum};
+  const json=JSON.stringify(withCheck);
+  return btoa(unescape(encodeURIComponent(json))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=/g,'');
+}
+
+function encodePayload(data){
+  // Synchronous fallback (sha256 will be replaced async in callers)
+  const json=JSON.stringify(data);
+  return btoa(unescape(encodeURIComponent(json))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=/g,'');
+}
+
+function init(){
+  loadTags();
+  // Autocomplete only available when running locally with Flask
+  if(window.location.hostname==='localhost'||window.location.hostname==='127.0.0.1'){
+    setupAC('s-c-autor-search','s-c-autor-ac','s-c-autor','/api/perfis/search');
+    setupAC('s-c-contexto-search','s-c-contexto-ac','s-c-contexto','/api/perfis/search');
+    setupAC('s-i-autor-search','s-i-autor-ac','s-i-autor','/api/perfis/search');
+    setupAC('s-i-destino-search','s-i-destino-ac','s-i-destino','/api/perfis/search');
+    setupAC('s-i-conteudo-search','s-i-conteudo-ac','s-i-conteudo','/api/conteudos/search');
+  }
+  const now=new Date(),off=now.getTimezoneOffset(),local=new Date(now.getTime()-off*60000).toISOString().slice(0,16);
+  ['s-c-data','s-i-data'].forEach(id=>{const e=document.getElementById(id);if(e)e.value=local;});
+  fetch(API+'/api/submit',{method:'POST',body:new FormData()}).then(r=>{if(r.status===403)document.getElementById('code-field').classList.add('visible');}).catch(()=>{});
+}
+init();
+</script>
+</body>
+</html>

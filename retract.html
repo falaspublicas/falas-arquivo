@@ -1,0 +1,534 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Falas Públicas — Solicitar Retratação</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;800&family=JetBrains+Mono:wght@300;400&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#0e0e0f;--surface:#161618;--surface2:#1e1e21;--border:#2a2a2e;--border2:#404046;--red:#e74c3c;--red-dim:#c0392b;--text:#f0ece6;--text-dim:#c8c3bc;--text-muted:#9a9590;--green:#2ecc71;--green-bg:#0a1f14;--amber:#f39c12;--mono:'JetBrains Mono',monospace;--sans:'Syne',sans-serif;--radius:3px;}
+*{box-sizing:border-box;margin:0;padding:0;}
+body{background:var(--bg);color:var(--text);font-family:var(--sans);font-size:15px;min-height:100vh;}
+.header{background:var(--surface);border-bottom:1px solid var(--border);padding:14px 32px;display:flex;align-items:center;justify-content:space-between;}
+.header-title{font-weight:800;font-size:15px;letter-spacing:-0.02em;}.header-title span{color:var(--red);}
+.header-back{font-family:var(--mono);font-size:10px;letter-spacing:0.1em;text-transform:uppercase;color:var(--text-muted);text-decoration:none;}
+.header-back:hover{color:var(--text);}
+.page{max-width:680px;margin:0 auto;padding:48px 24px 80px;}
+.intro{margin-bottom:32px;padding-bottom:24px;border-bottom:1px solid var(--border);}
+.intro h1{font-size:22px;font-weight:800;letter-spacing:-0.02em;margin-bottom:8px;}
+.intro p{font-size:13px;color:var(--text-dim);line-height:1.7;margin-bottom:8px;}
+.warning-box{background:#1a1200;border:1px solid #3d2800;border-radius:3px;padding:16px;margin-bottom:24px;font-family:var(--mono);font-size:11px;color:var(--amber);line-height:1.7;}
+.warning-box strong{color:#f39c12;}
+.criteria{background:var(--surface);border:1px solid var(--border);border-radius:3px;padding:16px;margin-bottom:24px;}
+.criteria-title{font-family:var(--mono);font-size:9px;letter-spacing:0.15em;text-transform:uppercase;color:var(--text-muted);margin-bottom:12px;}
+.criterion{display:flex;gap:10px;margin-bottom:8px;font-size:12px;color:var(--text-dim);line-height:1.5;}
+.criterion-num{font-family:var(--mono);font-size:10px;color:var(--text-muted);flex-shrink:0;margin-top:2px;}
+.section-title{font-family:var(--mono);font-size:9px;letter-spacing:0.2em;text-transform:uppercase;color:var(--text-muted);font-weight:600;padding-bottom:8px;border-bottom:1px solid var(--border);margin:24px 0 14px;}
+.field{display:flex;flex-direction:column;gap:6px;margin-bottom:14px;}
+label{font-family:var(--mono);font-size:10px;letter-spacing:0.1em;text-transform:uppercase;color:var(--text-dim);font-weight:600;}
+.hint{display:block;font-family:var(--mono);font-size:10px;color:var(--text-muted);font-weight:400;text-transform:none;letter-spacing:0.02em;margin-top:3px;line-height:1.5;}
+.req{color:var(--red);}
+input[type="text"],input[type="url"],input[type="email"],textarea{background:var(--surface2);border:1px solid var(--border);border-radius:var(--radius);color:var(--text);font-family:var(--sans);font-size:13px;padding:8px 10px;outline:none;transition:border-color 0.15s;width:100%;}
+input:focus,textarea:focus{border-color:var(--border2);}
+input::placeholder,textarea::placeholder{color:var(--text-muted);}
+textarea{resize:vertical;min-height:80px;line-height:1.5;}
+.url-list{display:flex;flex-direction:column;gap:6px;}
+.url-row{display:flex;gap:6px;}
+.url-row input{flex:1;}
+.btn-add-url{background:var(--surface2);border:1px solid var(--border);color:var(--text-muted);font-family:var(--mono);font-size:10px;padding:8px 12px;border-radius:var(--radius);cursor:pointer;white-space:nowrap;}
+.btn-add-url:hover{color:var(--text);border-color:var(--border2);}
+.btn-remove-url{background:none;border:none;color:var(--text-muted);cursor:pointer;font-size:16px;padding:0 4px;align-self:center;}
+.btn-remove-url:hover{color:var(--red);}
+.confirm-block{background:var(--surface);border:1px solid var(--border);border-radius:3px;padding:16px;margin-top:8px;}
+.confirm-check{display:flex;align-items:flex-start;gap:10px;cursor:pointer;font-size:13px;color:var(--text-dim);line-height:1.5;}
+.confirm-check input[type="checkbox"]{width:16px;height:16px;flex-shrink:0;margin-top:2px;accent-color:var(--red);}
+.submit-row{display:flex;align-items:center;gap:14px;margin-top:28px;padding-top:24px;border-top:1px solid var(--border);}
+.btn-submit{background:var(--red-dim);border:1px solid var(--red);color:white;font-family:var(--mono);font-size:11px;letter-spacing:0.1em;text-transform:uppercase;padding:10px 24px;border-radius:var(--radius);cursor:pointer;}
+.btn-submit:hover{background:var(--red);}
+.btn-submit:disabled{opacity:0.4;cursor:not-allowed;}
+.status{font-family:var(--mono);font-size:11px;color:var(--text-muted);}.status.err{color:var(--red);}
+#result-box{display:none;margin-top:24px;}
+.result-inner{background:#0f1a0f;border:1px solid #1a3a20;border-radius:3px;padding:20px;margin-bottom:16px;}
+.result-label{font-family:var(--mono);font-size:9px;letter-spacing:0.15em;text-transform:uppercase;color:var(--green);margin-bottom:6px;}
+.result-id{font-family:var(--mono);font-size:14px;font-weight:700;color:var(--text);margin-bottom:4px;}
+.result-hint{font-family:var(--mono);font-size:11px;color:var(--text-muted);}
+.result-hint a{color:var(--green);}
+.string-label{font-family:var(--mono);font-size:9px;letter-spacing:0.15em;text-transform:uppercase;color:var(--text-muted);display:block;margin-bottom:8px;}
+.string-area{font-family:var(--mono);font-size:10px;background:var(--surface2);border:1px solid var(--border);color:var(--text-dim);padding:10px;width:100%;height:100px;resize:none;border-radius:2px;}
+.result-actions{display:flex;gap:8px;margin-top:12px;}
+.btn-copy{background:var(--surface2);border:1px solid var(--border2);color:var(--text-dim);font-family:var(--mono);font-size:10px;letter-spacing:0.08em;text-transform:uppercase;padding:8px 16px;border-radius:2px;cursor:pointer;}
+.retract-search-wrap{position:relative;}
+.retract-ac-list{position:absolute;top:100%;left:0;right:0;background:var(--surface2);border:1px solid var(--border2);border-radius:var(--radius);z-index:200;max-height:200px;overflow-y:auto;box-shadow:0 8px 24px rgba(0,0,0,0.4);}
+.retract-ac-item{padding:8px 12px;cursor:pointer;display:flex;align-items:center;gap:10px;border-bottom:1px solid var(--border);font-family:var(--mono);font-size:11px;transition:background 0.1s;}
+.retract-ac-item:last-child{border-bottom:none;}
+.retract-ac-item:hover{background:var(--surface3);}
+.rac-id{color:var(--text-muted);font-size:9px;flex-shrink:0;}
+.rac-name{color:var(--text);flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+.rac-handle{color:var(--text-muted);font-size:10px;}
+.retract-selected{font-family:var(--mono);font-size:11px;color:var(--green);margin-top:6px;padding:6px 10px;background:var(--green-bg);border:1px solid #1a3a20;border-radius:2px;}
+@media(max-width:600px){.page{padding:32px 16px 64px;}}
+</style>
+</head>
+<body>
+<div class="header">
+  <div class="header-title">Falas <span>Públicas</span></div>
+  <a class="header-back" href="/">← arquivo</a>
+</div>
+<div class="page">
+  <div class="intro">
+    <h1>Solicitar Retratação</h1>
+    <p>Se está documentado neste arquivo e deseja solicitar a remoção dos seus dados da interface pública, preencha este formulário. A retratação inicia um processo formal — não resulta em remoção imediata.</p>
+  </div>
+
+  <div class="warning-box">
+    <strong>Atenção:</strong> Este processo destina-se exclusivamente à pessoa documentada. Pedidos de terceiros não serão considerados. Os dados permanecem em cópias de segurança privadas independentemente da decisão.
+  </div>
+
+  <div class="section-title">Identificação do Registro</div>
+  <div class="field">
+    <label>Perfil Documentado <span class="req">*</span></label>
+    <span class="hint">Procure o seu perfil no arquivo pelo nome ou @handle. Se não aparecer, o seu perfil não está documentado.</span>
+    <div class="retract-search-wrap">
+      <input type="text" id="r-perfil-search" placeholder="pesquisar por nome ou @handle…" autocomplete="off">
+      <div class="retract-ac-list" id="r-perfil-ac" style="display:none"></div>
+    </div>
+    <input type="hidden" id="r-perfil-id" value="">
+    <div class="retract-selected" id="r-perfil-selected" style="display:none"></div>
+  </div>
+
+  <!-- Track banner — populated after profile selection -->
+  <div id="r-track-banner" style="display:none;margin-bottom:24px;padding:14px 16px;border-radius:3px;font-family:var(--mono);font-size:11px;line-height:1.6;"></div>
+
+  <!-- Criteria — populated after profile selection -->
+  <div class="criteria" id="r-criteria" style="display:none;"></div>
+
+  <!-- Standard-only fields -->
+  <div id="r-standard-only" style="display:none;">
+    <div class="section-title">Desassociação Pública</div>
+    <div class="field">
+      <label>URL da Declaração de Desassociação <span class="req">*</span></label>
+      <span class="hint">Ligação direta a uma publicação pública feita a partir da conta documentada em que se desassocia inequivocamente das posições registadas</span>
+      <input type="url" id="r-desassoc-url" placeholder="https://…">
+    </div>
+
+    <div class="section-title">Passos Materiais de Reparação</div>
+    <div class="field">
+      <label>Descrição <span class="req">*</span></label>
+      <span class="hint">Descreva as ações concretas tomadas: doações, participação em programas de educação, ativismo público contra o ódio</span>
+      <textarea id="r-passos" placeholder="Descreva os passos materiais tomados…"></textarea>
+    </div>
+    <div class="field">
+      <label>URLs de Evidência</label>
+      <span class="hint">Ligações que comprovem os passos materiais descritos</span>
+      <div class="url-list" id="r-url-list">
+        <div class="url-row">
+          <input type="url" placeholder="https://…">
+          <button class="btn-add-url" onclick="addUrl()">+ adicionar</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Fast-track-only fields -->
+  <div id="r-fasttrack-only" style="display:none;">
+    <div class="section-title">Explicação</div>
+    <div class="field">
+      <label>Como surgiu este registro e por que pede a retratação? <span class="req">*</span></label>
+      <span class="hint">Em suas próprias palavras, descreva como este registro veio a existir e por que solicita a remoção. A verificação de identidade será feita pelo contato fornecido abaixo.</span>
+      <textarea id="r-explicacao" placeholder="Descreva brevemente…"></textarea>
+    </div>
+  </div>
+
+  <div class="section-title">Contato</div>
+  <div style="font-family:var(--mono);font-size:10px;color:var(--text-muted);margin-bottom:14px;font-style:italic;line-height:1.6;" id="r-contato-hint">
+    Preencha pelo menos um campo. Em caso de dúvidas durante a verificação, podemos precisar entrar em contato. Esta informação é usada exclusivamente para esse fim e não é tornada pública.
+  </div>
+  <div class="field">
+    <label>Email</label>
+    <input type="email" id="r-contato-email" placeholder="seu@email.com">
+  </div>
+  <div class="field">
+    <label>Rede Social</label>
+    <span class="hint">Indique a plataforma junto com o seu identificador. Apenas um @handle sem o nome da plataforma não nos permite localizar você.</span>
+    <textarea id="r-contato-social" rows="2" placeholder="ex.: [plataforma]: @[seu_identificador]"></textarea>
+  </div>
+
+  <div class="section-title">Confirmação</div>
+  <div class="confirm-block">
+    <label class="confirm-check">
+      <input type="checkbox" id="r-confirm1">
+      <span>Confirmo que sou a pessoa documentada e que todas as informações fornecidas são verdadeiras</span>
+    </label>
+    <br>
+    <label class="confirm-check" style="margin-top:10px;">
+      <input type="checkbox" id="r-confirm2">
+      <span id="r-confirm2-label">Compreendo que este pedido inicia um processo formal de verificação de 30 dias e não resulta em remoção imediata</span>
+    </label>
+    <br>
+    <label class="confirm-check" style="margin-top:10px;">
+      <input type="checkbox" id="r-confirm3">
+      <span>Compreendo que os dados permanecem em cópias de segurança privadas e podem ser restaurados se os critérios deixarem de ser cumpridos</span>
+    </label>
+  </div>
+
+  <div class="submit-row">
+    <button class="btn-submit" id="r-submit" onclick="generateRetraction()">Gerar Pedido de Retratação</button>
+    <span class="status" id="r-status"></span>
+  </div>
+
+  <div id="result-box">
+    <div id="send-ok" style="display:none">
+      <div class="result-inner">
+        <div class="result-label">Pedido enviado</div>
+        <div class="result-id">ID: <span id="r-tracking-id-ok"></span></div>
+        <div class="result-hint">
+          Guarde este ID. Pode verificar o estado do seu pedido em <a href="/status">/status</a>.<br>
+          A equipe tem um prazo de 30 dias para iniciar a verificação após recebimento.
+        </div>
+      </div>
+    </div>
+    <div id="send-fail" style="display:none">
+      <div class="result-inner" style="background:#1a1200;border-color:#3d2800;">
+        <div class="result-label" style="color:var(--amber);">Pedido gerado — envio automático falhou</div>
+        <div class="result-id">ID: <span id="r-tracking-id-fail"></span></div>
+        <div class="result-hint" style="color:var(--amber);">
+          Não foi possível enviar automaticamente. Copie a string abaixo e envie para <strong>falaspublicas@proton.me</strong>.
+        </div>
+      </div>
+      <span class="string-label">String do pedido</span>
+      <textarea class="string-area" id="r-encoded" readonly onclick="this.select()"></textarea>
+      <div class="result-actions">
+        <button class="btn-copy" onclick="document.getElementById('r-encoded').select();navigator.clipboard.writeText(document.getElementById('r-encoded').value).catch(()=>{})">copiar string</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+const API='';
+const DISCORD_WEBHOOK='https://discordapp.com/api/webhooks/1501796010714992732/PaAWKREkutFt8cgWG-FlJellHGkT0CZ_lx5bdtbuANsFLrhFiLpKCa_CE3GmrTJF9cCm';
+
+// ── Profile autocomplete ──────────────────────────────────────────────────
+(function(){
+  const input = document.getElementById('r-perfil-search');
+  const ac = document.getElementById('r-perfil-ac');
+  const hidden = document.getElementById('r-perfil-id');
+  const selected = document.getElementById('r-perfil-selected');
+  if(!input||!ac) return;
+  let debounce;
+  input.addEventListener('input', () => {
+    hidden.value = ''; selected.style.display = 'none';
+    clearTimeout(debounce);
+    const q = input.value.trim();
+    if(q.length < 1){ ac.style.display = 'none'; return; }
+    debounce = setTimeout(async () => {
+      try{
+        const results = await fetch(API+'/api/perfis/search?q='+encodeURIComponent(q)).then(r=>r.json());
+        ac.innerHTML = '';
+        if(!results.length){ ac.style.display = 'none'; return; }
+        results.forEach(p => {
+          const item = document.createElement('div');
+          item.className = 'retract-ac-item';
+          item.innerHTML = '<span class="rac-id">'+p.id+'</span>'
+            + '<span class="rac-name">'+(p.nome_da_conta||'')+'</span>'
+            + (p.usuario ? '<span class="rac-handle">@'+p.usuario+'</span>' : '');
+          item.addEventListener('click', () => {
+            hidden.value = p.id;
+            input.value = '';
+            selected.innerHTML = '✓ <strong>'+p.nome_da_conta+'</strong>'
+              + (p.usuario ? ' @'+p.usuario : '') + ' ('+p.id+')'
+              + ' — este é o registo que será retratado';
+            selected.style.display = 'block';
+            ac.style.display = 'none';
+            applyEligibility(p.id);
+          });
+          ac.appendChild(item);
+        });
+        ac.style.display = 'block';
+      }catch(e){ ac.style.display = 'none'; }
+    }, 180);
+  });
+  document.addEventListener('click', e => {
+    if(!e.target.closest('.retract-search-wrap')) ac.style.display = 'none';
+  });
+})();
+
+// ── Eligibility-driven form branching ─────────────────────────────────────
+// `currentVia` tracks which payload shape the submit will produce.
+// 'standard' = dissociation URL + material steps; 'fast-track' = explanation only.
+let currentVia = 'standard';
+
+const TYPE_LABEL = {curtida: 'curtida', seguimento: 'follow', compartilhamento: 'compartilhamento'};
+
+function renderCriteria(via){
+  const el = document.getElementById('r-criteria');
+  if(via === 'fast-track'){
+    el.innerHTML =
+      '<div class="criteria-title">Critérios — Via Simplificada</div>' +
+      '<div class="criterion"><span class="criterion-num">1.</span><span>Identificação do registro a retratar</span></div>' +
+      '<div class="criterion"><span class="criterion-num">2.</span><span>Explicação breve sobre o pedido</span></div>' +
+      '<div class="criterion"><span class="criterion-num">3.</span><span>Contato verificável (DM/email — usamos para confirmar a sua identidade)</span></div>' +
+      '<div class="criterion"><span class="criterion-num">4.</span><span>Período de observação de 10 dias após verificação (janela de moderação interna)</span></div>';
+  } else {
+    el.innerHTML =
+      '<div class="criteria-title">Critérios — Via Padrão</div>' +
+      '<div class="criterion"><span class="criterion-num">1.</span><span>Solicitação formal identificando os registros a retratar</span></div>' +
+      '<div class="criterion"><span class="criterion-num">2.</span><span>Desassociação pública, inequívoca e documentada das ideologias expressas nos registros</span></div>' +
+      '<div class="criterion"><span class="criterion-num">3.</span><span>Passos materiais concretos de reparação (doações, ativismo público, programas de educação)</span></div>' +
+      '<div class="criterion"><span class="criterion-num">4.</span><span>Período de observação de 30 dias após demonstração dos passos materiais</span></div>' +
+      '<div class="criterion"><span class="criterion-num">5.</span><span>Ausência de nova fala pública que viole os princípios do arquivo durante o período de observação</span></div>';
+  }
+  el.style.display = '';
+}
+
+function applyVia(via, info){
+  currentVia = via;
+  const std = document.getElementById('r-standard-only');
+  const ft  = document.getElementById('r-fasttrack-only');
+  const banner = document.getElementById('r-track-banner');
+  const c2 = document.getElementById('r-confirm2-label');
+  if(via === 'fast-track'){
+    std.style.display = 'none';
+    ft.style.display  = '';
+    const t = TYPE_LABEL[info.sole_type] || info.sole_type || 'conexão';
+    banner.innerHTML = '<strong style="color:#00b4d8;">Via simplificada disponível.</strong> ' +
+      'Este perfil aparece no arquivo apenas por uma única ' + t + ' e nenhum conteúdo autorado. ' +
+      'O processo é simplificado: explicação + verificação por contato + 10 dias de observação interna.';
+    banner.style.background = '#0a1a1a';
+    banner.style.border = '1px solid #1a3030';
+    banner.style.color = 'var(--text-dim)';
+    c2.textContent = 'Compreendo que este pedido inicia um processo de 10 dias após verificação por contato, e não resulta em remoção imediata';
+  } else {
+    std.style.display = '';
+    ft.style.display  = 'none';
+    if(info && info.n_outgoing > 0){
+      banner.innerHTML = '<strong>Via padrão.</strong> Este perfil tem ' +
+        info.n_outgoing + ' interaç' + (info.n_outgoing===1?'ão':'ões') +
+        (info.n_autoria > 0 ? ' e ' + info.n_autoria + ' conteúdo' + (info.n_autoria===1?'':'s') + ' autorado' + (info.n_autoria===1?'':'s') : '') +
+        ' documentado' + (info.n_outgoing+info.n_autoria===1?'':'s') + '. ' +
+        'A retratação requer desassociação pública e passos materiais de reparação.';
+      banner.style.background = '#1a1200';
+      banner.style.border = '1px solid #3d2800';
+      banner.style.color = 'var(--text-dim)';
+    } else {
+      banner.style.display = 'none';
+      c2.textContent = 'Compreendo que este pedido inicia um processo formal de verificação de 30 dias e não resulta em remoção imediata';
+      return;
+    }
+    c2.textContent = 'Compreendo que este pedido inicia um processo formal de verificação de 30 dias e não resulta em remoção imediata';
+  }
+  banner.style.display = '';
+  renderCriteria(via);
+}
+
+async function applyEligibility(perfilId){
+  // Try the local server first (fast). On the static site (GitHub Pages)
+  // this 404s, so we fall back to fetching the profile page and counting
+  // connections from its embedded JSON — same data, no backend needed.
+  try{
+    const r = await fetch(API+'/api/retract/eligibility?perfil_id='+encodeURIComponent(perfilId));
+    const data = await r.json();
+    if(data.ok){ applyVia(data.eligible ? 'fast-track' : 'standard', data); return; }
+  }catch(e){ /* server not reachable — fall through to static path */ }
+
+  try{
+    const r = await fetch('/dados/perfis/' + encodeURIComponent(perfilId) + '/');
+    const html = await r.text();
+    var m = html.match(/<script[^>]*id="page-data"[^>]*>([\s\S]*?)<\/script>/);
+    if(!m){ applyVia('standard', null); return; }
+    var page = JSON.parse(m[1]);
+    var n_autoria = (page.conteudos || []).length;
+    var interactions = page.interacoes_by || [];
+    var counts = {curtida:0, seguimento:0, compartilhamento:0};
+    for(var i = 0; i < interactions.length; i++){
+      var t = interactions[i].tipo;
+      if(counts.hasOwnProperty(t)) counts[t]++;
+    }
+    var n_outgoing = counts.curtida + counts.seguimento + counts.compartilhamento;
+    var eligible = (n_autoria === 0 && n_outgoing === 1);
+    var sole_type = null;
+    if(eligible){
+      for(var k in counts){ if(counts[k]===1){ sole_type=k; break; } }
+    }
+    applyVia(eligible ? 'fast-track' : 'standard', {
+      n_autoria: n_autoria, n_outgoing: n_outgoing,
+      counts: counts, eligible: eligible, sole_type: sole_type,
+    });
+  }catch(e){
+    applyVia('standard', null);
+  }
+}
+
+function addUrl(){
+  const list=document.getElementById('r-url-list');
+  const row=document.createElement('div');row.className='url-row';
+  row.innerHTML='<input type="url" placeholder="https://…"><button class="btn-remove-url" onclick="this.parentElement.remove()">×</button>';
+  // Replace the add button row's button with remove on existing rows
+  list.querySelectorAll('.url-row').forEach(r=>{
+    const addBtn=r.querySelector('.btn-add-url');
+    if(addBtn){addBtn.outerHTML='<button class="btn-remove-url" onclick="this.parentElement.remove()">×</button>';}
+  });
+  list.appendChild(row);
+  // Add new add button to last row
+  const addBtn=document.createElement('button');addBtn.className='btn-add-url';addBtn.textContent='+ adicionar';addBtn.onclick=addUrl;
+  row.appendChild(addBtn);
+}
+
+function st(m,t){const e=document.getElementById('r-status');e.textContent=m;e.className='status'+(t?' '+t:'');}
+
+function genTrackingId(prefix){
+  const chars='ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789';
+  let s='';for(let i=0;i<6;i++) s+=chars[Math.floor(Math.random()*chars.length)];
+  return `FP-${prefix}-${s}`;
+}
+function sha256hexPure(str){
+  // Pure-JS SHA-256 — works without a secure context (plain HTTP).
+  // Falls back automatically when crypto.subtle is absent (e.g. Tailscale IP).
+  var msg = unescape(encodeURIComponent(str));
+  var len = msg.length;
+  var bits = len * 8;
+  var K = [0x428a2f98,0x71374491,0xb5c0fbcf,0xe9b5dba5,0x3956c25b,0x59f111f1,0x923f82a4,0xab1c5ed5,0xd807aa98,0x12835b01,0x243185be,0x550c7dc3,0x72be5d74,0x80deb1fe,0x9bdc06a7,0xc19bf174,0xe49b69c1,0xefbe4786,0x0fc19dc6,0x240ca1cc,0x2de92c6f,0x4a7484aa,0x5cb0a9dc,0x76f988da,0x983e5152,0xa831c66d,0xb00327c8,0xbf597fc7,0xc6e00bf3,0xd5a79147,0x06ca6351,0x14292967,0x27b70a85,0x2e1b2138,0x4d2c6dfc,0x53380d13,0x650a7354,0x766a0abb,0x81c2c92e,0x92722c85,0xa2bfe8a1,0xa81a664b,0xc24b8b70,0xc76c51a3,0xd192e819,0xd6990624,0xf40e3585,0x106aa070,0x19a4c116,0x1e376c08,0x2748774c,0x34b0bcb5,0x391c0cb3,0x4ed8aa4a,0x5b9cca4f,0x682e6ff3,0x748f82ee,0x78a5636f,0x84c87814,0x8cc70208,0x90befffa,0xa4506ceb,0xbef9a3f7,0xc67178f2];
+  var hh = [0x6a09e667,0xbb67ae85,0x3c6ef372,0xa54ff53a,0x510e527f,0x9b05688c,0x1f83d9ab,0x5be0cd19];
+  msg += '\x80';
+  while((msg.length % 64) !== 56) msg += '\x00';
+  var words = [];
+  for(var i = 0; i < msg.length; i += 4){
+    words.push((msg.charCodeAt(i)<<24)|(msg.charCodeAt(i+1)<<16)|(msg.charCodeAt(i+2)<<8)|msg.charCodeAt(i+3));
+  }
+  words[words.length] = (bits / Math.pow(2,32)) >>> 0;
+  words[words.length] = bits >>> 0;
+  for(var bi = 0; bi < words.length; bi += 16){
+    var w = words.slice(bi, bi+16);
+    for(var t = 16; t < 64; t++){
+      var s0 = ((w[t-15]>>>7)|(w[t-15]<<25)) ^ ((w[t-15]>>>18)|(w[t-15]<<14)) ^ (w[t-15]>>>3);
+      var s1 = ((w[t-2]>>>17)|(w[t-2]<<15)) ^ ((w[t-2]>>>19)|(w[t-2]<<13)) ^ (w[t-2]>>>10);
+      w[t] = (w[t-16] + s0 + w[t-7] + s1) >>> 0;
+    }
+    var a=hh[0],b=hh[1],c=hh[2],d=hh[3],e=hh[4],f=hh[5],g=hh[6],h=hh[7];
+    for(var t = 0; t < 64; t++){
+      var S1 = ((e>>>6)|(e<<26)) ^ ((e>>>11)|(e<<21)) ^ ((e>>>25)|(e<<7));
+      var ch = (e & f) ^ (~e & g);
+      var temp1 = (h + S1 + ch + K[t] + w[t]) >>> 0;
+      var S0 = ((a>>>2)|(a<<30)) ^ ((a>>>13)|(a<<19)) ^ ((a>>>22)|(a<<10));
+      var maj = (a & b) ^ (a & c) ^ (b & c);
+      var temp2 = (S0 + maj) >>> 0;
+      h=g; g=f; f=e; e=(d + temp1)>>>0; d=c; c=b; b=a; a=(temp1 + temp2)>>>0;
+    }
+    hh[0]=(hh[0]+a)>>>0; hh[1]=(hh[1]+b)>>>0; hh[2]=(hh[2]+c)>>>0; hh[3]=(hh[3]+d)>>>0;
+    hh[4]=(hh[4]+e)>>>0; hh[5]=(hh[5]+f)>>>0; hh[6]=(hh[6]+g)>>>0; hh[7]=(hh[7]+h)>>>0;
+  }
+  var hex = '';
+  for(var i = 0; i < 8; i++) hex += ('0000000' + hh[i].toString(16)).slice(-8);
+  return hex.slice(0,12);  // match crypto.subtle version: first 12 hex chars
+}
+
+function sha256hex(str){
+  // Prefer Web Crypto API; fall back to pure JS on plain HTTP (non-secure context).
+  if(window.crypto && window.crypto.subtle){
+    return crypto.subtle.digest('SHA-256',new TextEncoder().encode(str)).then(function(buf){
+      return Array.from(new Uint8Array(buf)).map(function(b){return b.toString(16).padStart(2,'0');}).join('').slice(0,12);
+    });
+  }
+  return Promise.resolve(sha256hexPure(str));
+}
+function sortObjectKeys(obj){
+  if(Array.isArray(obj)) return obj.map(sortObjectKeys);
+  if(obj!==null && typeof obj==='object'){
+    const result={};
+    Object.keys(obj).sort().forEach(k=>{result[k]=sortObjectKeys(obj[k]);});
+    return result;
+  }
+  return obj;
+}
+async function encodePayloadAsync(data){
+  const sorted=JSON.stringify(sortObjectKeys(data));
+  const checksum=await sha256hex(sorted);
+  const withCheck={...data,checksum};
+  const json=JSON.stringify(withCheck);
+  return btoa(unescape(encodeURIComponent(json))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=/g,'');
+}
+
+async function generateRetraction(){
+  const perfilId=document.getElementById('r-perfil-id').value.trim();
+  const contatoEmail=document.getElementById('r-contato-email').value.trim();
+  const contatoSocial=document.getElementById('r-contato-social').value.trim();
+  const c1=document.getElementById('r-confirm1').checked;
+  const c2=document.getElementById('r-confirm2').checked;
+  const c3=document.getElementById('r-confirm3').checked;
+
+  if(!perfilId){st('selecione o seu perfil no arquivo usando a pesquisa acima','err');return;}
+  if(!contatoEmail && !contatoSocial){st('forneça pelo menos um meio de contato','err');return;}
+  if(contatoEmail && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(contatoEmail)){st('email inválido','err');return;}
+  if(!c1||!c2||!c3){st('confirme todas as declarações','err');return;}
+
+  let payloadExtras = {};
+  if(currentVia === 'fast-track'){
+    const explicacao=document.getElementById('r-explicacao').value.trim();
+    if(!explicacao){st('preencha a explicação','err');return;}
+    if(explicacao.length < 10){st('explicação muito curta','err');return;}
+    payloadExtras = {via:'fast-track', explicacao:explicacao};
+  } else {
+    const desassocUrl=document.getElementById('r-desassoc-url').value.trim();
+    const passos=document.getElementById('r-passos').value.trim();
+    if(!desassocUrl||!passos){st('preencha os campos obrigatórios','err');return;}
+    if(!/^https?:\/\/.+/i.test(desassocUrl)){st('URL de desassociação inválida: comece com http:// ou https://','err');return;}
+    const passosUrls=Array.from(document.querySelectorAll('#r-url-list input'))
+      .map(i=>i.value.trim()).filter(Boolean);
+    const invalidPasso=passosUrls.find(u=>!/^https?:\/\/.+/i.test(u));
+    if(invalidPasso){st(`URL de evidência inválida: ${invalidPasso}`,'err');return;}
+    payloadExtras = {
+      via:'standard',
+      desassociacao_url:desassocUrl,
+      passos_materiais:passos,
+      passos_urls:passosUrls,
+    };
+  }
+
+  const btn=document.getElementById('r-submit');
+  btn.disabled=true;st('a gerar…','');
+
+  try{
+    const trackId=genTrackingId('R');
+    const payload={
+      type:'retracao',id:trackId,
+      timestamp:new Date().toISOString(),
+      perfil_id:perfilId,
+      contato_email:contatoEmail,
+      contato_social:contatoSocial,
+      ...payloadExtras,
+    };
+    const encoded=await encodePayloadAsync(payload);
+
+    // Try Discord webhook first
+    let sent = false;
+    if(DISCORD_WEBHOOK){
+      try{
+        const r = await fetch(DISCORD_WEBHOOK, {
+          method:'POST',
+          headers:{'Content-Type':'application/json'},
+          body:JSON.stringify({
+            content:`**${trackId}** — retração\n\`\`\`\n${encoded}\n\`\`\``,
+            username:'Falas Públicas'
+          })
+        });
+        if(r.ok) sent = true;
+      }catch(e){}
+    }
+
+    document.getElementById('result-box').style.display='block';
+    if(sent){
+      document.getElementById('send-ok').style.display='block';
+      document.getElementById('send-fail').style.display='none';
+      document.getElementById('r-tracking-id-ok').textContent=trackId;
+    } else {
+      document.getElementById('send-ok').style.display='none';
+      document.getElementById('send-fail').style.display='block';
+      document.getElementById('r-tracking-id-fail').textContent=trackId;
+      document.getElementById('r-encoded').value=encoded;
+    }
+    btn.disabled=false;st('','');
+    document.getElementById('result-box').scrollIntoView({behavior:'smooth'});
+  }catch(e){st(e.message,'err');btn.disabled=false;}
+}
+</script>
+</body>
+</html>

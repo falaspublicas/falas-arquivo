@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Falas Públicas — Estado do Pedido</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;800&family=JetBrains+Mono:wght@300;400&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#0e0e0f;--surface:#161618;--surface2:#1e1e21;--border:#2a2a2e;--border2:#404046;--red:#e74c3c;--red-dim:#c0392b;--text:#f0ece6;--text-dim:#c8c3bc;--text-muted:#9a9590;--green:#2ecc71;--amber:#f39c12;--blue:#3498db;--mono:'JetBrains Mono',monospace;--sans:'Syne',sans-serif;--radius:3px;}
+*{box-sizing:border-box;margin:0;padding:0;}
+body{background:var(--bg);color:var(--text);font-family:var(--sans);font-size:15px;min-height:100vh;}
+.header{background:var(--surface);border-bottom:1px solid var(--border);padding:14px 32px;display:flex;align-items:center;justify-content:space-between;}
+.header-title{font-weight:800;font-size:15px;letter-spacing:-0.02em;}.header-title span{color:var(--red);}
+.header-nav{display:flex;gap:12px;}
+.header-nav a{font-family:var(--mono);font-size:10px;letter-spacing:0.1em;text-transform:uppercase;color:var(--text-muted);text-decoration:none;transition:color 0.15s;}
+.header-nav a:hover{color:var(--text);}
+.page{max-width:500px;margin:0 auto;padding:80px 24px 80px;}
+h1{font-size:22px;font-weight:800;letter-spacing:-0.02em;margin-bottom:8px;}
+.subtitle{font-size:13px;color:var(--text-dim);margin-bottom:10px;line-height:1.6;}
+.build-note{font-family:var(--mono);font-size:10px;color:var(--text-muted);margin-bottom:32px;}
+.lookup-box{display:flex;gap:8px;margin-bottom:32px;}
+.lookup-box input{flex:1;background:var(--surface2);border:1px solid var(--border);border-radius:var(--radius);color:var(--text);font-family:var(--mono);font-size:13px;padding:10px 12px;outline:none;transition:border-color 0.15s;}
+.lookup-box input:focus{border-color:var(--border2);}
+.lookup-box input::placeholder{color:var(--text-muted);}
+.btn-lookup{background:var(--red-dim);border:1px solid var(--red);color:white;font-family:var(--mono);font-size:11px;letter-spacing:0.1em;text-transform:uppercase;padding:10px 20px;border-radius:var(--radius);cursor:pointer;white-space:nowrap;transition:background 0.15s;}
+.btn-lookup:hover{background:var(--red);}
+.result-card{display:none;background:var(--surface);border:1px solid var(--border);border-radius:3px;padding:24px;}
+.rc-id{font-family:var(--mono);font-size:11px;color:var(--text-muted);margin-bottom:4px;}
+.rc-type{font-family:var(--mono);font-size:9px;letter-spacing:0.15em;text-transform:uppercase;color:var(--text-muted);margin-bottom:16px;}
+.status-display{font-size:20px;font-weight:800;letter-spacing:-0.02em;margin-bottom:12px;}
+.status-desc{font-size:13px;color:var(--text-dim);line-height:1.65;}
+.days-remaining{font-family:var(--mono);font-size:11px;background:var(--surface2);border:1px solid var(--border);border-radius:2px;padding:8px 12px;margin-top:12px;color:var(--amber);}
+.error-msg{display:none;font-family:var(--mono);font-size:11px;color:var(--red);margin-top:12px;}
+</style>
+</head>
+<body>
+<div class="header">
+  <div class="header-title">Falas <span>Públicas</span></div>
+  <nav class="header-nav">
+    <a href="/">← arquivo</a>
+    <a href="/submit.html">submeter</a>
+    <a href="/retract.html">retratação</a>
+  </nav>
+</div>
+<div class="page">
+  <h1>Estado do Pedido</h1>
+  <p class="subtitle">Introduza o ID de seguimento fornecido aquando da sua submissão ou pedido de retratação.</p>
+  <p class="build-note">Dados actualizados em 23/05/2026 21:39 UTC.</p>
+  <div class="lookup-box">
+    <input type="text" id="tid-input" placeholder="FP-S-XXXXXX ou FP-R-XXXXXX"
+      onkeydown="if(event.key==='Enter')lookup()" autocomplete="off" spellcheck="false">
+    <button class="btn-lookup" onclick="lookup()">Verificar</button>
+  </div>
+  <div class="result-card" id="result-card">
+    <div class="rc-id" id="rc-id"></div>
+    <div class="rc-type" id="rc-type"></div>
+    <div class="status-display" id="rc-status"></div>
+    <div class="status-desc" id="rc-desc"></div>
+    <div class="days-remaining" id="rc-days" style="display:none"></div>
+  </div>
+  <div class="error-msg" id="error-msg"></div>
+</div>
+<script>
+const STATUS_DB = {"FP-S-I11MDY": {"tipo": "submissao", "status": "rejeitado"}, "FP-S-XZ8JA9": {"tipo": "submissao", "status": "rejeitado"}, "FP-S-MQO6AO": {"tipo": "submissao", "status": "rejeitado"}, "FP-S-HHRFW7": {"tipo": "submissao", "status": "rejeitado"}, "FP-R-LKFZJ0": {"tipo": "retracao", "status": "rejeitado", "via": "standard"}, "FP-R-J99ZIE": {"tipo": "retracao", "status": "aprovado", "via": "standard"}, "FP-R-C0I6Y8": {"tipo": "retracao", "status": "rejeitado", "via": "fast-track"}, "FP-R-HMPE65": {"tipo": "retracao", "status": "rejeitado", "via": "standard"}};
+
+const STATUS_META = {
+  pendente:       {label:'Pendente',            color:'#9a9590', desc:'A sua submissão foi recebida e aguarda revisão pela equipe.'},
+  duplicado:      {label:'Possível Duplicado',  color:'#f39c12', desc:'Foi detectado um possível registo duplicado. A equipe irá verificar antes de processar.'},
+  aprovado:       {label:'Aprovado',            color:'#2ecc71', desc:'O seu pedido foi aprovado e processado.'},
+  rejeitado:      {label:'Rejeitado',           color:'#e74c3c', desc:'O seu pedido foi rejeitado. Se acredita que isto é um erro, pode submeter de novo com informação adicional.'},
+  recebido:       {label:'Recebido',            color:'#9a9590', desc:'O seu pedido de retratação foi recebido. A equipe irá iniciar a verificação em breve.'},
+  em_verificacao: {label:'Em Verificação',      color:'#f39c12', desc:'A equipe está a verificar a declaração de desassociação e os passos materiais fornecidos.'},
+  em_observacao:  {label:'Em Observação',       color:'#3498db', desc:'Os critérios foram verificados. O período de observação de 30 dias está em curso.'},
+};
+const TYPE_META = {submissao:'Submissão de Informação', retracao:'Pedido de Retratação'};
+
+function lookup(){
+  const tid = document.getElementById('tid-input').value.trim().toUpperCase();
+  const card = document.getElementById('result-card');
+  const errEl = document.getElementById('error-msg');
+  card.style.display = 'none';
+  errEl.style.display = 'none';
+  if (!tid) return;
+
+  const entry = STATUS_DB[tid];
+  if (!entry) {
+    errEl.textContent = 'ID não encontrado. Verifique o código e tente novamente. Os dados são actualizados a cada publicação do arquivo.';
+    errEl.style.display = 'block';
+    return;
+  }
+
+  const meta = STATUS_META[entry.status] || {label: entry.status, color:'#9a9590', desc:''};
+  document.getElementById('rc-id').textContent = tid;
+  document.getElementById('rc-type').textContent = TYPE_META[entry.tipo] || entry.tipo;
+  document.getElementById('rc-status').textContent = meta.label;
+  document.getElementById('rc-status').style.color = meta.color;
+  document.getElementById('rc-desc').textContent = meta.desc;
+
+  const daysEl = document.getElementById('rc-days');
+  if (entry.dias_restantes !== undefined) {
+    daysEl.style.display = 'block';
+    daysEl.textContent = entry.dias_restantes > 0
+      ? `${entry.dias_restantes} dia(s) restante(s) no período de observação`
+      : 'Período de observação concluído — aguarda decisão final';
+  } else {
+    daysEl.style.display = 'none';
+  }
+  card.style.display = 'block';
+}
+
+// Pre-fill from URL param ?id=FP-S-XXXXXX
+const urlId = new URLSearchParams(window.location.search).get('id');
+if (urlId) { document.getElementById('tid-input').value = urlId; lookup(); }
+</script>
+</body>
+</html>

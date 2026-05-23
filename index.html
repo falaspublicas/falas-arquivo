@@ -1,0 +1,1716 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Falas Públicas — Arquivo de Registro Público</title>
+<meta name="description" content="Arquivo público de discurso de ódio documentado na internet brasileira.">
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;800&family=JetBrains+Mono:wght@300;400&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg:#0e0e0f; --surface:#161618; --surface2:#1e1e21; --border:#2a2a2e; --border2:#404046;
+  --red:#e74c3c; --red-dim:#c0392b; --green:#2ecc71;
+  --text:#f0ece6; --text-dim:#b0aba4; --text-muted:#7a7570;
+  --mono:'JetBrains Mono',monospace; --sans:'Syne',sans-serif;
+}
+*{box-sizing:border-box;margin:0;padding:0;}
+html,body{width:100%;height:100%;overflow:hidden;background:var(--bg);color:var(--text);font-family:var(--sans);}
+
+/* ── Layout */
+.layout{display:flex;width:100%;height:100%;}
+
+/* ── Sidebar */
+.sidebar{
+  width:280px;flex-shrink:0;
+  background:var(--surface);
+  border-right:1px solid var(--border);
+  display:flex;flex-direction:column;
+  overflow:hidden;
+  z-index:10;
+}
+.sidebar-top{padding:20px 18px 0;flex-shrink:0;}
+.site-title{font-weight:800;font-size:17px;letter-spacing:-0.03em;margin-bottom:4px;}
+.site-title span{color:var(--red);}
+.site-tagline{font-family:var(--mono);font-size:9px;letter-spacing:0.12em;text-transform:uppercase;color:var(--text-muted);margin-bottom:16px;}
+.site-desc{font-size:12px;color:var(--text-dim);line-height:1.65;padding:12px 0;border-top:1px solid var(--border);border-bottom:1px solid var(--border);margin-bottom:16px;}
+
+/* ── Search */
+.search-label{font-family:var(--mono);font-size:9px;letter-spacing:0.15em;text-transform:uppercase;color:var(--text-muted);margin-bottom:6px;}
+.search-wrap{position:relative;margin-bottom:16px;}
+.search-wrap input{width:100%;background:var(--surface2);border:1px solid var(--border2);border-radius:3px;color:var(--text);font-family:var(--mono);font-size:11px;padding:9px 10px 9px 30px;outline:none;transition:border-color 0.15s;}
+.search-wrap input:focus{border-color:var(--red-dim);}
+.search-wrap input::placeholder{color:var(--text-muted);}
+.search-icon{position:absolute;left:9px;top:50%;transform:translateY(-50%);color:var(--text-dim);font-size:13px;pointer-events:none;}
+.search-results{position:absolute;top:100%;left:0;right:0;background:var(--surface2);border:1px solid var(--border2);border-radius:3px;z-index:300;max-height:220px;overflow-y:auto;display:none;}
+.search-results.open{display:block;}
+.sr-item{display:flex;align-items:center;gap:8px;padding:7px 10px;cursor:pointer;border-bottom:1px solid var(--border);font-family:var(--mono);font-size:10px;transition:background 0.1s;}
+.sr-item:last-child{border-bottom:none;}
+.sr-item:hover{background:var(--surface3);}
+.sr-type{font-size:8px;padding:1px 5px;border-radius:2px;flex-shrink:0;letter-spacing:0.08em;}
+.sr-type-p{background:#1a1a2e;color:#8080cc;border:1px solid #252550;}
+.sr-type-c{background:var(--red-bg,#1a0808);color:var(--red);border:1px solid #3d1a1a;}
+.sr-name{color:var(--text);flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+.sr-handle{color:var(--text-muted);font-size:9px;flex-shrink:0;}
+.sr-id{color:var(--text-muted);font-size:9px;flex-shrink:0;}
+
+/* ── Stats */
+.stats-block{display:flex;flex-direction:column;gap:3px;margin-bottom:16px;}
+.stat-row{display:flex;align-items:center;justify-content:space-between;padding:6px 10px;background:var(--surface2);border-radius:2px;}
+.stat-label{display:flex;align-items:center;gap:8px;font-family:var(--mono);font-size:10px;color:var(--text-dim);}
+.stat-dot{width:7px;height:7px;border-radius:50%;}
+.stat-dot-p{background:#8080cc;}
+.stat-dot-c{background:var(--red);}
+.stat-dot-i{background:#2ecc71;}
+.stat-count{font-family:var(--mono);font-size:11px;font-weight:400;color:var(--text);}
+
+/* ── Tags */
+.tags-label{font-family:var(--mono);font-size:9px;letter-spacing:0.15em;text-transform:uppercase;color:var(--text-muted);margin-bottom:8px;}
+.tags-scroll{flex:1;overflow-y:auto;padding:0 18px 18px;}
+.tag-filter-btn{display:flex;align-items:center;gap:8px;width:100%;padding:6px 10px;border-radius:2px;cursor:pointer;transition:all 0.15s;border:1px solid transparent;background:transparent;margin-bottom:3px;text-align:left;}
+.tag-filter-btn:hover{background:var(--surface2);}
+.tag-filter-btn.active{background:var(--surface2);border-color:currentColor;}
+.tag-dot{width:7px;height:7px;border-radius:50%;flex-shrink:0;}
+.tag-filter-label{font-family:var(--mono);font-size:10px;letter-spacing:0.04em;color:var(--text-dim);}
+.tag-filter-btn.active .tag-filter-label{color:var(--text);}
+.tag-count{font-family:var(--mono);font-size:9px;color:var(--text-muted);margin-left:auto;}
+
+/* ── Sidebar footer */
+.sidebar-footer{flex-shrink:0;padding:12px 18px;border-top:1px solid var(--border);display:flex;gap:6px;}
+.sidebar-btn{flex:1;text-align:center;background:var(--surface2);border:1px solid var(--border2);color:var(--text-dim);font-family:var(--mono);font-size:10px;letter-spacing:0.08em;text-transform:uppercase;padding:8px 6px;border-radius:2px;cursor:pointer;text-decoration:none;transition:all 0.15s;display:flex;align-items:center;justify-content:center;gap:4px;}
+.sidebar-btn:hover{color:var(--text);border-color:var(--text-muted);}
+.sb-submit{border-left:3px solid var(--green);}
+.sb-submit:hover{color:var(--green);border-color:var(--green);}
+.sb-retract{border-left:3px solid #f39c12;}
+.sb-retract:hover{color:#f39c12;border-color:#f39c12;}
+.sb-status{border-left:3px solid #3498db;}
+.sb-status:hover{color:#3498db;border-color:#3498db;}
+.sb-dl{border-left:3px solid #00b4d8;}
+.sb-dl:hover{color:#00b4d8;border-color:#00b4d8;}
+.sb-sobre{border-left:3px solid var(--text-muted);}
+.sb-sobre:hover{color:var(--text);border-color:var(--text-muted);}
+
+/* ── Simulation panel */
+.sim-toggle{flex-shrink:0;padding:8px 18px;border-top:1px solid var(--border);cursor:pointer;font-family:var(--mono);font-size:9px;letter-spacing:0.15em;text-transform:uppercase;color:var(--text-muted);transition:color 0.15s;user-select:none;}
+.sim-toggle:hover{color:var(--text);}
+.sim-toggle::before{content:'+ ';}
+.sim-toggle.open::before{content:'− ';}
+.sim-panel{flex-shrink:0;border-top:1px solid var(--border);overflow:hidden;max-height:0;transition:max-height 0.25s ease;}
+.sim-panel.open{max-height:400px;overflow-y:auto;}
+.sim-inner{padding:10px 18px 14px;}
+.sim-row{display:flex;align-items:center;gap:8px;margin-bottom:6px;}
+.sim-label{font-family:var(--mono);font-size:9px;letter-spacing:0.06em;color:var(--text-muted);width:70px;flex-shrink:0;text-align:right;}
+.sim-row input[type=range]{flex:1;min-width:0;height:3px;-webkit-appearance:none;appearance:none;background:var(--border2);border-radius:2px;outline:none;cursor:pointer;}
+.sim-row input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:10px;height:10px;border-radius:50%;background:var(--text-dim);cursor:pointer;border:none;}
+.sim-row input[type=range]::-moz-range-thumb{width:10px;height:10px;border-radius:50%;background:var(--text-dim);cursor:pointer;border:none;}
+.sim-row input[type=range]::-moz-range-track{height:3px;background:var(--border2);border-radius:2px;border:none;}
+.sim-val{font-family:var(--mono);font-size:9px;color:var(--text-dim);min-width:48px;flex-shrink:0;text-align:right;}
+.sim-reset{font-family:var(--mono);font-size:9px;letter-spacing:0.1em;text-transform:uppercase;color:var(--text-muted);background:var(--surface2);border:1px solid var(--border2);border-radius:2px;padding:4px 12px;cursor:pointer;transition:all 0.15s;margin-top:6px;}
+.sim-reset:hover{color:var(--text);border-color:var(--text-muted);}
+
+/* ── Simulation pause toggle (overlay on graph) */
+.pause-toggle{
+  position:absolute;top:16px;right:20px;z-index:50;
+  display:flex;align-items:center;gap:10px;
+  background:var(--surface);border:1px solid var(--border2);border-radius:24px;
+  padding:10px 20px 10px 16px;
+  cursor:pointer;user-select:none;
+  font-family:var(--mono);font-size:11px;letter-spacing:0.08em;text-transform:uppercase;
+  color:var(--text-dim);transition:background 0.2s, border-color 0.2s, color 0.2s, box-shadow 0.2s, transform 0.2s;
+  pointer-events:auto;
+}
+.pause-toggle:hover{color:var(--text);border-color:var(--text-muted);box-shadow:0 2px 12px rgba(0,0,0,0.3);}
+.pause-toggle .pt-icon{font-size:16px;line-height:1;}
+.pause-toggle .pt-label{min-width:40px;}
+.pause-toggle .pt-play-svg{display:none;}
+
+/* Paused state = large circular play button, no text label, SVG triangle (avoids U+25B6 emoji rendering) */
+.pause-toggle.paused{
+  width:60px;height:60px;
+  padding:0;gap:0;
+  border-radius:50%;
+  justify-content:center;
+  background:var(--red-dim);
+  border:2px solid var(--red);
+  color:#fff;
+  box-shadow:0 4px 22px rgba(231,76,60,0.4);
+  animation:pulse-play 2.6s ease-in-out infinite;
+}
+.pause-toggle.paused:hover{
+  background:var(--red);
+  border-color:var(--red);
+  color:#fff;
+  transform:scale(1.06);
+  box-shadow:0 6px 30px rgba(231,76,60,0.6);
+  animation:none;
+}
+.pause-toggle.paused .pt-icon{display:none;}
+.pause-toggle.paused .pt-label{display:none;}
+.pause-toggle.paused .pt-play-svg{display:block;width:26px;height:26px;}
+@keyframes pulse-play{
+  0%,100%{box-shadow:0 4px 22px rgba(231,76,60,0.4);}
+  50%   {box-shadow:0 4px 34px rgba(231,76,60,0.65);}
+}
+
+@media(max-width:768px){
+  .pause-toggle{display:none;}
+  .play-hint{display:none;}
+}
+
+/* ── Play hint (small pointer toward the big play button, fades on first interaction) */
+.play-hint{
+  position:absolute;top:32px;right:96px;z-index:49;
+  display:flex;align-items:center;gap:8px;
+  font-family:var(--mono);font-size:10px;letter-spacing:0.12em;text-transform:uppercase;
+  color:var(--text);background:transparent;pointer-events:none;
+  white-space:nowrap;
+  text-shadow:0 1px 4px rgba(0,0,0,0.85), 0 0 8px rgba(0,0,0,0.6);
+  opacity:0;animation:ph-fade-in 0.45s 0.6s forwards, ph-nudge 1.8s 1.2s ease-in-out infinite;
+  transition:opacity 0.35s ease;
+}
+.play-hint.hidden{opacity:0!important;animation:none;}
+.play-hint .ph-arrow{font-size:16px;color:var(--red);line-height:1;}
+@keyframes ph-fade-in{to{opacity:1;}}
+@keyframes ph-nudge{
+  0%,100%{transform:translateX(0);}
+  50%   {transform:translateX(-4px);}
+}
+@media(max-width:768px){
+  .play-hint{top:18px;right:100px;font-size:8px;gap:5px;}
+  .play-hint .ph-arrow{font-size:13px;}
+}
+
+/* ── Graph area */
+.graph-area{flex:1;position:relative;overflow:hidden;}
+#sigma-container{position:absolute;inset:0;width:100%;height:100%;}
+#sigma-container canvas{display:block;width:100%;height:100%;}
+
+
+
+/* ── Side panel */
+.side-panel{position:absolute;right:0;top:0;bottom:0;width:300px;background:var(--surface);border-left:1px solid var(--border);z-index:200;transform:translateX(100%);transition:transform 0.25s ease;overflow-y:auto;display:flex;flex-direction:column;}
+.side-panel.open{transform:translateX(0);}
+.sp-header{padding:12px 14px;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;background:var(--surface);z-index:1;}
+.sp-type{font-family:var(--mono);font-size:9px;letter-spacing:0.15em;text-transform:uppercase;color:var(--text-muted);}
+.sp-close{background:none;border:none;color:var(--text-muted);cursor:pointer;font-size:18px;padding:0 4px;transition:color 0.15s;}
+.sp-close:hover{color:var(--text);}
+.sp-body{padding:0 0 14px;flex:1;}
+.sp-photo-banner{width:100%;height:130px;object-fit:cover;display:block;background:var(--surface2);}
+.sp-photo-banner.hidden{display:none;}
+.sp-inner{padding:12px 14px 0;}
+.sp-id{font-family:var(--mono);font-size:9px;color:var(--text-muted);letter-spacing:0.12em;margin-bottom:6px;}
+.sp-name{font-size:16px;font-weight:800;letter-spacing:-0.02em;margin-bottom:2px;line-height:1.2;color:var(--text);}
+.sp-fullname{font-size:11px;color:var(--text-dim);font-style:italic;margin-bottom:6px;line-height:1.3;}
+.sp-handle{font-family:var(--mono);font-size:10px;color:var(--text-dim);margin-bottom:10px;}
+.sp-handle a{color:inherit;text-decoration:none;border-bottom:1px dotted var(--text-muted);}
+.sp-handle a:hover{color:var(--text);border-bottom-color:var(--text);}
+.sp-tags{display:flex;flex-wrap:wrap;gap:4px;margin-bottom:12px;}
+.sp-tag{font-family:var(--mono);font-size:9px;padding:3px 7px;border-radius:2px;border:1px solid;letter-spacing:0.04em;}
+
+/* Sections inside the card */
+.sp-section{padding:10px 14px;border-top:1px solid var(--border);}
+.sp-section-label{font-family:var(--mono);font-size:8px;letter-spacing:0.18em;text-transform:uppercase;color:var(--text-muted);margin-bottom:6px;}
+.sp-section-body{font-size:12px;line-height:1.5;color:var(--text);word-wrap:break-word;overflow-wrap:break-word;}
+.sp-section-body.muted{color:var(--text-dim);}
+.sp-section-body.mono{font-family:var(--mono);font-size:10px;color:var(--text-dim);letter-spacing:0.04em;}
+.sp-section-body a{color:var(--text);text-decoration:none;border-bottom:1px dotted var(--text-muted);}
+.sp-section-body a:hover{border-bottom-color:var(--text);}
+
+/* Clamped text + ver mais toggle */
+.sp-clamp{position:relative;}
+.sp-clamp .sp-clamp-text{display:-webkit-box;-webkit-line-clamp:5;line-clamp:5;-webkit-box-orient:vertical;overflow:hidden;white-space:pre-wrap;}
+.sp-clamp.expanded .sp-clamp-text{display:block;-webkit-line-clamp:unset;line-clamp:unset;overflow:visible;}
+.sp-clamp:not(.expanded) .sp-clamp-text::after{content:"";position:absolute;left:0;right:0;bottom:24px;height:32px;background:linear-gradient(transparent,var(--surface));pointer-events:none;}
+.sp-clamp.no-clamp .sp-clamp-text::after{display:none;}
+.sp-clamp-toggle{display:inline-block;margin-top:6px;background:none;border:none;font-family:var(--mono);font-size:9px;letter-spacing:0.12em;text-transform:uppercase;color:var(--text-muted);cursor:pointer;padding:2px 0;transition:color 0.15s;}
+.sp-clamp-toggle:hover{color:var(--text);}
+.sp-clamp-toggle::before{content:"\25BC  ";font-size:8px;}
+.sp-clamp.expanded .sp-clamp-toggle::before{content:"\25B2  ";}
+
+/* Meta key/value rows */
+.sp-meta{display:grid;grid-template-columns:auto 1fr;gap:4px 10px;font-size:11px;line-height:1.4;}
+.sp-meta dt{font-family:var(--mono);font-size:9px;letter-spacing:0.1em;text-transform:uppercase;color:var(--text-muted);align-self:center;}
+.sp-meta dd{margin:0;color:var(--text);word-break:break-word;}
+.sp-meta dd a{color:var(--text);text-decoration:none;border-bottom:1px dotted var(--text-muted);}
+.sp-meta dd a:hover{border-bottom-color:var(--text);}
+
+/* Action buttons */
+.sp-actions{padding:12px 14px 0;display:flex;flex-direction:column;gap:6px;}
+.sp-link{display:block;text-align:center;background:var(--red-dim);border:1px solid var(--red);color:white;font-family:var(--mono);font-size:10px;letter-spacing:0.1em;text-transform:uppercase;padding:9px;border-radius:2px;text-decoration:none;transition:background 0.15s;}
+.sp-link:hover{background:var(--red);}
+.sp-link.secondary{background:transparent;border-color:var(--border2);color:var(--text-dim);}
+.sp-link.secondary:hover{background:var(--surface2);color:var(--text);border-color:var(--text-muted);}
+.sp-social-link{display:block;text-align:center;font-family:var(--mono);font-size:10px;letter-spacing:0.06em;color:var(--text-dim);text-decoration:none;transition:color 0.15s;padding:4px 0;}
+.sp-social-link:hover{color:var(--text);}
+
+/* ── Edge tooltip */
+#edge-tooltip{position:fixed;display:none;background:var(--surface2);border:1px solid var(--border2);border-radius:3px;padding:3px 8px;font-family:var(--mono);font-size:10px;color:var(--text-dim);pointer-events:none;z-index:200;letter-spacing:0.06em;}
+
+/* ── Loading */
+#loading{position:fixed;inset:0;background:var(--bg);display:flex;align-items:center;justify-content:center;z-index:999;font-family:var(--mono);font-size:11px;color:var(--text-muted);letter-spacing:0.15em;text-transform:uppercase;}
+
+/* ── Menu toggle (mobile only) */
+.menu-toggle{display:none;background:none;border:1px solid var(--border2);border-radius:3px;color:var(--text-dim);font-family:var(--mono);font-size:14px;cursor:pointer;padding:2px 8px;line-height:1;transition:all 0.15s;}
+.menu-toggle:hover{color:var(--text);border-color:var(--text-muted);}
+.sidebar-header-row{display:flex;align-items:center;justify-content:space-between;}
+
+@media(max-width:768px){
+  .menu-toggle{display:block;}
+  .layout{display:block;}
+  .sidebar{position:fixed;top:0;left:0;right:0;z-index:50;width:100%;max-height:40vh;overflow-y:auto;background:var(--surface);border-bottom:1px solid var(--border);transition:max-height 0.25s ease;}
+  .sidebar.collapsed{max-height:40px;overflow:hidden;}
+  .sidebar.collapsed .site-tagline,
+  .sidebar.collapsed .site-desc,
+  .sidebar.collapsed .search-label,
+  .sidebar.collapsed .search-wrap,
+  .sidebar.collapsed .stats-block,
+  .sidebar.collapsed .tags-label,
+  .sidebar.collapsed .tags-scroll,
+  .sidebar.collapsed .sim-toggle,
+  .sidebar.collapsed .sim-panel,
+  .sidebar.collapsed .sidebar-footer{display:none;}
+  .sidebar-top{padding:6px 10px 0;}
+  .site-desc{display:none;}
+  .site-tagline{font-size:8px;margin-bottom:8px;}
+  .site-title{font-size:14px;}
+  .search-label{margin-bottom:3px;}
+  .search-wrap{margin-bottom:8px;}
+  .search-wrap input{font-size:10px;padding:7px 8px 7px 28px;}
+  .stats-block{flex-direction:row;gap:4px;margin-bottom:8px;}
+  .stat-row{padding:3px 8px;font-size:9px;gap:4px;}
+  .stat-label{font-size:8px;}
+  .stat-count{font-size:9px;}
+  .tags-label{margin-bottom:4px;}
+  .tags-scroll{padding:0 10px 6px;display:flex;flex-wrap:wrap;gap:3px;}
+  .tag-filter-btn{width:auto;padding:3px 7px;margin-bottom:0;font-size:9px;gap:4px;}
+  .tag-dot{width:5px;height:5px;}
+  .tag-filter-label{font-size:8px;}
+  .tag-count{font-size:7px;}
+  .graph-area{width:100%;height:100%;}
+  .side-panel{width:100%;border-left:none;}
+  .side-panel .sp-header{padding:12px 16px;}
+  .side-panel .sp-close{font-size:28px;padding:8px 12px;min-width:44px;min-height:44px;display:flex;align-items:center;justify-content:center;}
+  .side-panel .sp-type{font-size:11px;}
+  .side-panel .sp-name{font-size:20px;}
+  .side-panel .sp-id{font-size:12px;}
+  .side-panel .sp-link{padding:12px;font-size:11px;margin:12px 12px 0;}
+  .sidebar-footer{flex-direction:row!important;padding:6px 10px;gap:3px;border-top:1px solid var(--border);}
+  .sidebar-footer .sidebar-btn{font-size:9px;padding:5px 4px;}
+  .sim-toggle{padding:5px 10px;font-size:8px;}
+  .sim-panel.open{max-height:180px;}
+  .sim-inner{padding:6px 10px 10px;}
+  .sim-row{margin-bottom:3px;}
+  .sim-label{font-size:7px;width:55px;}
+  .sim-val{font-size:7px;width:28px;}
+  #sigma-container canvas{touch-action:none;}
+  #loading{font-size:10px;}
+}
+</style>
+</head>
+<body>
+
+<div id="loading">a carregar arquivo…</div>
+
+<div class="layout">
+
+  <!-- ── Sidebar ── -->
+  <aside class="sidebar">
+    <div class="sidebar-top">
+      <div class="sidebar-header-row">
+        <div class="site-title">Falas <span>Públicas</span></div>
+        <button class="menu-toggle" id="menu-toggle" aria-label="Menu">−</button>
+      </div>
+      <div class="site-tagline">Arquivo de Registro Público</div>
+      <p class="site-desc">Arquivo público de discurso de ódio documentado na internet brasileira. Documentação histórica, jornalística e acadêmica de declarações públicas de natureza criminal, racista, nazista ou de extrema-direita na internet brasileira.</p>
+
+      <div class="search-label">Pesquisar</div>
+      <div class="search-wrap">
+        <span class="search-icon">⌕</span>
+        <input type="search" id="search-input" placeholder="nome, ID, @handle, tag…" autocomplete="off">
+        <div class="search-results" id="search-results"></div>
+      </div>
+
+      <div class="stats-block">
+        <div class="stat-row">
+          <span class="stat-label"><span class="stat-dot stat-dot-p"></span>Perfis</span>
+          <span class="stat-count" id="stat-p">0</span>
+        </div>
+        <div class="stat-row">
+          <span class="stat-label"><span class="stat-dot stat-dot-c"></span>Conteúdos</span>
+          <span class="stat-count" id="stat-c">0</span>
+        </div>
+        <div class="stat-row">
+          <span class="stat-label"><span class="stat-dot stat-dot-i"></span>Interações</span>
+          <span class="stat-count" id="stat-i">0</span>
+        </div>
+      </div>
+
+      <div class="tags-label">Filtrar por Ideologia</div>
+    </div>
+
+    <div class="tags-scroll" id="tag-filters"></div>
+
+    <div class="sim-toggle" id="sim-toggle">Simulação</div>
+    <div class="sim-panel" id="sim-panel">
+      <div class="sim-inner" id="sim-sliders"></div>
+    </div>
+
+    <div class="sidebar-footer" style="flex-direction:column;gap:4px;">
+      <div style="display:flex;gap:4px;">
+        <a class="sidebar-btn sb-submit" href="/submit.html">✚ Contribuir</a>
+        <a class="sidebar-btn sb-retract" href="/retract.html">↩ Retratar-se</a>
+        <a class="sidebar-btn sb-status" href="/status.html">☰ Estado</a>
+      </div>
+      <div style="display:flex;gap:4px;">
+        <a class="sidebar-btn sb-dl" href="/download.html">↓ Baixar</a>
+        <a class="sidebar-btn sb-sobre" href="/sobre.html">Sobre</a>
+      </div>
+    </div>
+  </aside>
+
+  <!-- ── Graph ── -->
+  <div class="graph-area">
+    <div id="sigma-container"></div>
+    <div id="edge-tooltip"></div>
+    <button class="pause-toggle" id="pause-toggle" title="Pausar / retomar simulação" aria-label="Alternar simulação">
+      <svg class="pt-play-svg" viewBox="0 0 24 24" aria-hidden="true"><polygon points="7,4 7,20 20,12" fill="currentColor"/></svg>
+      <span class="pt-icon">⏸</span>
+      <span class="pt-label">Pausar</span>
+    </button>
+    <div class="play-hint" id="play-hint">
+      <span class="ph-text">clique para animar a rede</span>
+      <span class="ph-arrow">→</span>
+    </div>
+
+    <div class="side-panel" id="side-panel">
+      <div class="sp-header">
+        <span class="sp-type" id="sp-type-label">registro</span>
+        <button class="sp-close">×</button>
+      </div>
+      <div class="sp-body" id="sp-body"></div>
+    </div>
+  </div>
+
+</div><!-- /layout -->
+
+<script src="https://cdn.jsdelivr.net/npm/@cosmos.gl/graph@2.6.4/dist/index.min.js"></script>
+<script>
+if(!window.Cosmos || !window.Cosmos.Graph){
+  document.getElementById('loading').textContent = 'erro: cosmos.gl CDN failed to load';
+  throw new Error('cosmos.gl CDN failed to load');
+}
+const Graph = window.Cosmos.Graph;
+
+function el(id){ return document.getElementById(id); }
+
+// ── Sizing ────────────────────────────────────────────────────────────────────
+function nodeSize(d){
+  let s;
+  if(d.type==='perfil'){
+    const organic = Math.max(5, 3 + Math.log(1 + (d.weight||1)) * 8);
+    const adminMult = [1, 1.6, 2.8, 4.5][Math.min(d.peso_admin||0, 3)];
+    s = organic * adminMult;
+  } else if(d.type==='conteudo'){
+    s = Math.max(4, Math.min(13, 3 + (d.weight||1) * 1.5));
+  } else {
+    s = 4;
+  }
+  return s * 0.62;
+}
+
+// ── Colors (0–1 normalized for WebGL) ─────────────────────────────────────────
+const TYPE_COLOR = { perfil:'#e74c3c', conteudo:'#e67e22' };
+
+// Hub signature palette — used to colour profile nodes by which hubs they follow.
+// First three entries are pure RGB primaries so that additive blending produces clean
+// yellow / magenta / cyan / white for the 2- and 3-hub combinations (Venn-diagram-style).
+const HUB_PALETTE = [
+  '#ff4040',  // hub 0: red
+  '#40d040',  // hub 1: green
+  '#4080ff',  // hub 2: blue
+  '#ffa040',  // hub 3: orange   — extras kick in for graphs with > 3 hubs
+  '#c060ff',  // hub 4: purple
+  '#ffd040',  // hub 5: yellow
+  '#40e0c0',  // hub 6: teal
+  '#ff80c0',  // hub 7: pink
+];
+const NO_HUB_COLOR = '#6a6560';  // fallback for profiles that follow no hub
+
+// Edge colors by type (RGBA, 0–1 range).
+// seguimento is the dominant count (~5.5k) so it gets the lowest alpha — the visual weight
+// must come from the nodes, not the edges. autoria/contexto stay prominent because they're rare
+// and structurally meaningful.
+const EDGE_STYLE = {
+  autoria:          { color: [0.91, 0.30, 0.24, 0.55], width: 1.2 },
+  contexto:         { color: [0.90, 0.49, 0.13, 0.45], width: 0.9 },
+  curtida:          { color: [0.91, 0.12, 0.39, 0.22], width: 0.7 },
+  compartilhamento: { color: [0.20, 0.60, 0.86, 0.22], width: 0.7 },
+  seguimento:       { color: [0.00, 0.71, 0.85, 0.30], width: 1.0 },
+};
+const EDGE_DEFAULT = { color: [0.13, 0.13, 0.15, 0.20], width: 0.7 };
+
+// Link spring strength by type — strong edges (autoria, seguimento) bind tighter
+const LINK_STRENGTH = {
+  autoria:          1.0,
+  seguimento:       0.8,
+  compartilhamento: 0.5,
+  curtida:          0.4,
+  comentario:       0.4,
+  contexto:         0.3,
+  mencao:           0.3,
+};
+
+// nodeColor() is defined inside main() — it closes over the per-graph hub maps.
+
+// Parse hex → 0–1 normalized RGBA
+function hexToRGBA(hex, alpha){
+  if(!hex||hex[0]!=='#'){
+    hex = '#333333';
+  }
+  let r,g,b;
+  if(hex.length===4){
+    r=parseInt(hex[1]+hex[1],16); g=parseInt(hex[2]+hex[2],16); b=parseInt(hex[3]+hex[3],16);
+  } else {
+    r=parseInt(hex.slice(1,3),16)||0; g=parseInt(hex.slice(3,5),16)||0; b=parseInt(hex.slice(5,7),16)||0;
+  }
+  return [r/255, g/255, b/255, alpha !== undefined ? alpha : 1.0];
+}
+
+const EDGE_LABEL = {
+  seguimento:'segue', autoria:'autoria', contexto:'contexto',
+  curtida:'curtiu', compartilhamento:'compartilhou', comentario:'comentou', mencao:'mencionou',
+};
+
+// ── IndexedDB ─────────────────────────────────────────────────────────────────
+function openDB(){
+  return new Promise((resolve,reject)=>{
+    const req = indexedDB.open('falas-graph',1);
+    req.onupgradeneeded = ()=> req.result.createObjectStore('positions');
+    req.onsuccess = ()=> resolve(req.result);
+    req.onerror   = ()=> reject(req.error);
+  });
+}
+function loadPositions(db,key){
+  return new Promise(resolve=>{
+    const tx  = db.transaction('positions','readonly');
+    const req = tx.objectStore('positions').get(key);
+    req.onsuccess = ()=> resolve(req.result||null);
+    req.onerror   = ()=> resolve(null);
+  });
+}
+function savePositions(db,key,positions){
+  const tx = db.transaction('positions','readwrite');
+  tx.objectStore('positions').put(positions,key);
+}
+
+// ── Init logging ────────────────────────────────────────────────────────────
+  const initLog = [];
+  function logStep(step, detail){
+    const entry = `[${step}] ${detail}`;
+    initLog.push(entry);
+    console.log(entry);
+  }
+  window.__graphInitLog = initLog;
+
+// ── Main ──────────────────────────────────────────────────────────────────────
+async function main(){
+  logStep('fetch', 'loading graph-data.json...');
+  const data = await fetch('./graph-data.json').then(r=>r.json());
+  const {nodes, edges, tags, stats, version} = data;
+  logStep('loaded', `nodes=${nodes.length} edges=${edges.length} spaceSize=${data.spaceSize||8192} clusters=${(data.clusters||[]).length}`);
+  el('loading').textContent = `${nodes.length} nós, ${edges.length} ligações…`;
+  const CACHE_KEY = 'pos-'+(version||'0');
+
+  el('stat-p').textContent = stats.perfis;
+  el('stat-c').textContent = stats.conteudos;
+  el('stat-i').textContent = stats.interacoes;
+
+  // ── Tag filters ───────────────────────────────────────────────────────────
+  const activeFilters = new Set();
+  const tagCounts = {};
+  nodes.forEach(n=>(n.tags||[]).forEach(t=>{ tagCounts[t]=(tagCounts[t]||0)+1; }));
+  Object.values(tags).forEach(tag=>{
+    if(!tagCounts[tag.slug]) return;
+    const btn = document.createElement('button');
+    btn.className='tag-filter-btn';
+    btn.innerHTML=`<span class="tag-dot" style="background:${tag.cor}"></span>`
+      +`<span class="tag-filter-label">${tag.label}</span>`
+      +`<span class="tag-count">${tagCounts[tag.slug]||0}</span>`;
+    btn.addEventListener('click',()=>{
+      if(activeFilters.has(tag.slug)){
+        activeFilters.delete(tag.slug); btn.classList.remove('active'); btn.style.color='';
+      } else {
+        activeFilters.add(tag.slug); btn.classList.add('active'); btn.style.color=tag.cor;
+      }
+      applyFilters();
+    });
+    el('tag-filters').appendChild(btn);
+  });
+
+  // ── Position cache ────────────────────────────────────────────────────────
+  let db;
+  try { db = await openDB(); } catch(_){}
+  const cached = db ? await loadPositions(db, CACHE_KEY) : null;
+
+  // ── Build data model ──────────────────────────────────────────────────────
+  const N = nodes.length;
+  const nodeIds = new Array(N);         // index → id
+  const nodeIdx = {};                   // id → index
+  const nodeAttrs = new Array(N);       // index → raw node data
+
+  // ── Adjacency ────────────────────────────────────────────────────────────
+  const adjEdges = new Array(N);        // index → [{target, type}]
+  for(let i=0; i<N; i++) adjEdges[i] = [];
+
+  nodes.forEach((d,i)=>{
+    nodeIds[i] = d.id;
+    nodeIdx[d.id] = i;
+    nodeAttrs[i] = d;
+  });
+
+  edges.forEach(e=>{
+    const srcId = typeof e.source==='object'?e.source.id:e.source;
+    const tgtId = typeof e.target==='object'?e.target.id:e.target;
+    const si = nodeIdx[srcId];
+    const ti = nodeIdx[tgtId];
+    if(si===undefined||ti===undefined) return;
+    adjEdges[si].push({target:ti, type:e.type, label:EDGE_LABEL[e.type]||e.type});
+    adjEdges[ti].push({target:si, type:e.type, label:EDGE_LABEL[e.type]||e.type});
+  });
+
+  // ── Leaf / hub classification ────────────────────────────────────────────
+  const leaves = new Set();        // Set of indices: 1 edge, type='seguimento'
+  const hubLeafCount = new Map();  // hub index → leaf count
+
+  for(let i=0; i<N; i++){
+    const es = adjEdges[i];
+    if(es.length===1 && es[0].type==='seguimento'){
+      leaves.add(i);
+      const hub = es[0].target;
+      hubLeafCount.set(hub, (hubLeafCount.get(hub)||0)+1);
+    }
+  }
+
+  // Outbound follow count per node — how many profiles this account follows.
+  // Used to distinguish accounts that follow 1 vs 2 vs 3 hubs visually; the log curve in
+  // nodeSize() compresses the difference otherwise.
+  const outFollowCount = new Array(N).fill(0);
+  for(const e of edges){
+    if(e.type !== 'seguimento') continue;
+    const srcId = typeof e.source==='object'?e.source.id:e.source;
+    const si = nodeIdx[srcId];
+    if(si !== undefined) outFollowCount[si]++;
+  }
+
+  // ── Hub signature colours ────────────────────────────────────────────────
+  // Hubs are ranked by leaf count so the biggest community gets palette[0] (red),
+  // next gets palette[1] (green), etc. Each non-hub profile is colored by the
+  // additive RGB blend of the hubs it follows — see nodeColor() below.
+  const hubIndices = [];
+  for(let i=0; i<N; i++){
+    if((hubLeafCount.get(i)||0) >= 15) hubIndices.push(i);
+  }
+  hubIndices.sort((a, b) => (hubLeafCount.get(b)||0) - (hubLeafCount.get(a)||0));
+  const hubIndexToPos = new Map(hubIndices.map((idx, pos) => [idx, pos]));
+  const hubColors = hubIndices.map((_, pos) => HUB_PALETTE[pos % HUB_PALETTE.length]);
+
+  // For each node, the (deduped, ordered) palette positions of hubs it follows
+  const hubsFollowedByNode = new Array(N).fill(null);
+  for(const e of edges){
+    if(e.type !== 'seguimento') continue;
+    const srcId = typeof e.source==='object'?e.source.id:e.source;
+    const tgtId = typeof e.target==='object'?e.target.id:e.target;
+    const si = nodeIdx[srcId];
+    const ti = nodeIdx[tgtId];
+    if(si===undefined||ti===undefined) continue;
+    if(!hubIndexToPos.has(ti)) continue;
+    const pos = hubIndexToPos.get(ti);
+    if(!hubsFollowedByNode[si]) hubsFollowedByNode[si] = [];
+    if(!hubsFollowedByNode[si].includes(pos)) hubsFollowedByNode[si].push(pos);
+  }
+
+  // ── One-hop hub propagation through interactions ─────────────────────────
+  // A profile that liked / shared / commented a piece of content "borrows" the
+  // hub signature of that content's author and contexto. This gives engagement-only
+  // accounts (no direct follow edges) the same Venn-blend visual language as
+  // followers, instead of an undifferentiated grey.
+  // Step 1: for each conteudo node, collect the hub palette positions of its
+  //         author (incoming autoria edge) and contexto (outgoing contexto edge).
+  const contentHubs = new Array(N).fill(null);
+  for(const e of edges){
+    if(e.type !== 'autoria' && e.type !== 'contexto') continue;
+    const srcId = typeof e.source==='object'?e.source.id:e.source;
+    const tgtId = typeof e.target==='object'?e.target.id:e.target;
+    const si = nodeIdx[srcId];
+    const ti = nodeIdx[tgtId];
+    if(si===undefined||ti===undefined) continue;
+    // autoria : src=profile(author), tgt=content
+    // contexto: src=content,         tgt=profile(subject)
+    let contentI, profileI;
+    if(e.type === 'autoria'){ contentI = ti; profileI = si; }
+    else                    { contentI = si; profileI = ti; }
+    if(!hubIndexToPos.has(profileI)) continue;
+    const pos = hubIndexToPos.get(profileI);
+    if(!contentHubs[contentI]) contentHubs[contentI] = [];
+    if(!contentHubs[contentI].includes(pos)) contentHubs[contentI].push(pos);
+  }
+  // Step 2: for each profile, union the hub sets of every content it touched.
+  // We route through three edge types: curtida / compartilhamento / comentario
+  // (engagement-side) and autoria (authorship). An author of content about a hub
+  // is just as legitimately associated with that hub as a liker of it.
+  // (Note: contexto edges are intentionally NOT a route — the contexto profile
+  // IS already a hub in this case, so they already get their own color.)
+  const PROPAGATING_EDGE_TYPES = new Set(['curtida','compartilhamento','comentario','autoria']);
+  const hubsViaContentByNode = new Array(N).fill(null);
+  for(const e of edges){
+    if(!PROPAGATING_EDGE_TYPES.has(e.type)) continue;
+    const srcId = typeof e.source==='object'?e.source.id:e.source;
+    const tgtId = typeof e.target==='object'?e.target.id:e.target;
+    const si = nodeIdx[srcId];
+    const ti = nodeIdx[tgtId];
+    if(si===undefined||ti===undefined) continue;
+    // For all four edge types, src=profile and tgt=content
+    const ch = contentHubs[ti];
+    if(!ch || ch.length === 0) continue;
+    if(!hubsViaContentByNode[si]) hubsViaContentByNode[si] = [];
+    for(const pos of ch){
+      if(!hubsViaContentByNode[si].includes(pos)) hubsViaContentByNode[si].push(pos);
+    }
+  }
+
+  // nodeColor (inside main() so it closes over hubIndexToPos / hubColors / hubsFollowedByNode).
+  // Replaces the previous tag-blend; tags still drive filtering + the side-panel chips.
+  function nodeColor(d, idx){
+    if(d.type === 'conteudo') return TYPE_COLOR.conteudo;
+    if(hubIndexToPos.has(idx)) return hubColors[hubIndexToPos.get(idx)];
+    // Union direct follows and one-hop interaction-routed hubs
+    const direct   = hubsFollowedByNode[idx];
+    const indirect = hubsViaContentByNode[idx];
+    let palette;
+    if(direct && indirect){
+      const seen = new Set(direct);
+      palette = direct.slice();
+      for(const p of indirect){ if(!seen.has(p)){ palette.push(p); seen.add(p); } }
+    } else {
+      palette = direct || indirect;
+    }
+    if(!palette || palette.length === 0) return NO_HUB_COLOR;
+    if(palette.length === 1) return hubColors[palette[0]];
+    let r=0, g=0, b=0;
+    for(const p of palette){
+      const hex = hubColors[p];
+      r += parseInt(hex.slice(1,3), 16);
+      g += parseInt(hex.slice(3,5), 16);
+      b += parseInt(hex.slice(5,7), 16);
+    }
+    r = Math.min(255, r); g = Math.min(255, g); b = Math.min(255, b);
+    return '#' + [r,g,b].map(c => c.toString(16).padStart(2,'0')).join('');
+  }
+
+  // ── Build link arrays ─────────────────────────────────────────────────────
+  const linkPairs = [];
+  const linkTypes = [];     // parallel to linkPairs: {type, label}
+  for(const e of edges){
+    const srcId = typeof e.source==='object'?e.source.id:e.source;
+    const tgtId = typeof e.target==='object'?e.target.id:e.target;
+    const si = nodeIdx[srcId];
+    const ti = nodeIdx[tgtId];
+    if(si===undefined||ti===undefined) continue;
+    linkPairs.push(si, ti);
+    linkTypes.push({type:e.type, label:EDGE_LABEL[e.type]||e.type});
+  }
+  const M = linkPairs.length / 2;
+  const linkPairsFA = new Float32Array(linkPairs);
+
+  // ── Build base point arrays ──────────────────────────────────────────────
+  // PointShape enum: 0=Circle, 1=Square, 2=Triangle, 3=Diamond, 4=Pentagon, 5=Hexagon, 6=Star, 7=Cross
+  function buildNetworkArrays(){
+    const pos = new Float32Array(N*2);
+    const col = new Float32Array(N*4);
+    const siz = new Float32Array(N);
+    const shp = new Float32Array(N);
+
+    for(let i=0; i<N; i++){
+      const d = nodeAttrs[i];
+      // Server-provided positions, fall back to cached or random centred
+      const cx = cached?.[d.id]?.x ?? d.x ?? (Math.random()-0.5)*400 + 4096;
+      const cy = cached?.[d.id]?.y ?? d.y ?? (Math.random()-0.5)*400 + 4096;
+      pos[i*2]=cx; pos[i*2+1]=cy;
+
+      shp[i] = d.type==='perfil' ? 0 : 1;  // Circle for perfis, Square for conteúdos
+
+      if(leaves.has(i)){
+        const rgba = hexToRGBA(nodeColor(d, i), 0.85);   // hub-set blend; leaves take their single hub's colour
+        col[i*4]=rgba[0]; col[i*4+1]=rgba[1]; col[i*4+2]=rgba[2]; col[i*4+3]=rgba[3];
+        siz[i]=2.5;
+      } else {
+        const rgba = hexToRGBA(nodeColor(d, i), 1.0);
+        col[i*4]=rgba[0]; col[i*4+1]=rgba[1]; col[i*4+2]=rgba[2]; col[i*4+3]=rgba[3];
+        let sz = nodeSize(d) * 1.3;
+        const lc = hubLeafCount.get(i)||0;
+        if(lc >= 15){
+          // Hub boost — these are the community centres
+          sz += Math.min(Math.sqrt(lc) * 2.2, 40);
+        } else {
+          // Multi-follow boost — accounts following 2/3/N profiles get clear visual steps.
+          // log() in nodeSize() compresses weight differences at low values; compensate here.
+          const ofc = outFollowCount[i];
+          if(ofc >= 2) sz *= 1 + Math.min(ofc - 1, 9) * 0.3;
+        }
+        siz[i]=sz;
+      }
+    }
+    return {pos, col, siz, shp};
+  }
+
+  let currentArrays = buildNetworkArrays();
+  const pointPositions = currentArrays.pos;
+  const pointColors = currentArrays.col;
+  const pointSizes = currentArrays.siz;
+  const pointShapes = currentArrays.shp;
+
+  // ── Build link colors/widths/strength arrays ────────────────────────────────
+  function buildLinkArrays(){
+    const lc = new Float32Array(M*4);
+    const lw = new Float32Array(M);
+    const ls = new Float32Array(M);
+    for(let j=0; j<M; j++){
+      const style = EDGE_STYLE[linkTypes[j].type] || EDGE_DEFAULT;
+      lc[j*4]=style.color[0]; lc[j*4+1]=style.color[1];
+      lc[j*4+2]=style.color[2]; lc[j*4+3]=style.color[3];
+      lw[j]=style.width;
+      ls[j]=LINK_STRENGTH[linkTypes[j].type] ?? 0.5;
+    }
+    return {lc, lw, ls};
+  }
+
+  let currentLinkArrays = buildLinkArrays();
+  const linkColors = currentLinkArrays.lc;
+  const linkWidths = currentLinkArrays.lw;
+  const linkStrength = currentLinkArrays.ls;
+
+  // ── Build cluster arrays (cosmos.gl v2 shape) ────────────────────────────
+  // setPointClusters:        Float32, length N      — per-point cluster index 0..K-1
+  // setClusterPositions:     Float32, length K*2    — one (x,y) per cluster
+  // setPointClusterStrength: Float32, length N      — per-point pull strength
+  const pointClusters = new Float32Array(N);
+  const pointClusterStrength = new Float32Array(N);
+  const clusterIdToIdx = new Map();   // original server cluster id → cosmos cluster index
+  const idxToClusterId = [];
+
+  for(let i=0; i<N; i++){
+    const cid = nodeAttrs[i].clusterId !== undefined ? nodeAttrs[i].clusterId : 0;
+    if(!clusterIdToIdx.has(cid)){
+      clusterIdToIdx.set(cid, idxToClusterId.length);
+      idxToClusterId.push(cid);
+    }
+    pointClusters[i] = clusterIdToIdx.get(cid);
+  }
+
+  const K = idxToClusterId.length;
+  const clusterPositions = new Float32Array(K * 2);
+  const clusterCentres = {};
+  for(const c of (data.clusters || [])) clusterCentres[c.id] = {cx: c.cx, cy: c.cy};
+  const SPACE_CTR = (data.spaceSize || 8192) / 2;
+  for(let k=0; k<K; k++){
+    const c = clusterCentres[idxToClusterId[k]] || {cx: SPACE_CTR, cy: SPACE_CTR};
+    clusterPositions[k*2]     = c.cx;
+    clusterPositions[k*2 + 1] = c.cy;
+  }
+
+  // Per-point strength: small clusters anchored harder than the mega-cluster
+  const clusterSizes = new Array(K).fill(0);
+  for(let i=0; i<N; i++) clusterSizes[pointClusters[i]]++;
+  const maxClusterSize = Math.max(...clusterSizes);
+  for(let i=0; i<N; i++){
+    pointClusterStrength[i] = clusterSizes[pointClusters[i]] < maxClusterSize ? 0.3 : 0.05;
+  }
+
+  const container = el('sigma-container');
+
+  // Track whether pointer atually moved (click vs drag)
+  container.addEventListener('pointerdown', (e) => {
+    hasMoved = false;
+    dragStartPos = [e.clientX, e.clientY];
+  });
+  container.addEventListener('pointermove', (e) => {
+    if(dragStartPos && !hasMoved){
+      const dx = e.clientX - dragStartPos[0];
+      const dy = e.clientY - dragStartPos[1];
+      if(Math.abs(dx) > 3 || Math.abs(dy) > 3) hasMoved = true;
+    }
+  });
+  // ── State variables ─────────────────────────────────────────────────────
+  let currentQuery = '';
+  let hasDragged = false;
+  let dragStartPos = null;
+  let hasMoved = false;
+  let bgClickTimer = null;
+
+  // Double-click detection
+  let lastClickTime = 0;
+  let lastClickIdx = null;
+  let singleClickTimer = null;
+
+  // ── Tooltip DOM ─────────────────────────────────────────────────────────
+  const tooltip = document.createElement('div');
+  tooltip.style.cssText = 'position:fixed;display:none;pointer-events:none;'
+    +'background:rgba(14,14,15,0.92);border:1px solid rgba(255,255,255,0.12);'
+    +'border-radius:3px;padding:4px 10px;font-family:\'JetBrains Mono\',monospace;'
+    +'font-size:11px;color:#f0ece6;z-index:500;white-space:nowrap;';
+  document.body.appendChild(tooltip);
+
+  const edgeTooltip = el('edge-tooltip');
+
+  // ── Panel ───────────────────────────────────────────────────────────────
+  function closePanel(){ el('side-panel').classList.remove('open'); }
+
+  const PLATFORM_LABEL = { instagram:'Instagram', twitter:'Twitter / X', x:'Twitter / X',
+                           facebook:'Facebook', tiktok:'TikTok', youtube:'YouTube',
+                           telegram:'Telegram', reddit:'Reddit', web:'Web' };
+
+  function escHtml(s){
+    return String(s==null?'':s)
+      .replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;')
+      .replace(/"/g,'&quot;').replace(/'/g,'&#39;');
+  }
+
+  function platformLabel(p){ return PLATFORM_LABEL[(p||'').toLowerCase()] || (p||''); }
+
+  function fmtDate(iso){
+    if(!iso) return null;
+    // Accept "YYYY-MM-DD" or full ISO
+    const m = String(iso).match(/^(\d{4})-(\d{2})-(\d{2})/);
+    if(!m) return iso;
+    return `${m[3]}/${m[2]}/${m[1]}`;
+  }
+
+  function socialUrlFor(handle, platform){
+    if(!handle) return null;
+    const pf = (platform||'').toLowerCase();
+    if(pf==='instagram') return `https://www.instagram.com/${handle}/`;
+    if(pf==='twitter' || pf==='x') return `https://x.com/${handle}`;
+    if(pf==='tiktok')    return `https://www.tiktok.com/@${handle}`;
+    if(pf==='youtube')   return `https://www.youtube.com/@${handle}`;
+    if(pf==='telegram')  return `https://t.me/${handle}`;
+    return null;
+  }
+
+  function clampBlock(label, text){
+    if(!text) return '';
+    const safe = escHtml(text);
+    // Detect whether the clamp will actually kick in (~5 lines or ~280 chars).
+    const lineCount = (text.match(/\n/g)||[]).length + 1;
+    const long = text.length > 280 || lineCount > 5;
+    const cls = long ? 'sp-clamp' : 'sp-clamp no-clamp expanded';
+    const toggle = long ? `<button class="sp-clamp-toggle" type="button">ver mais</button>` : '';
+    return `<div class="sp-section">`
+         + `<div class="sp-section-label">${label}</div>`
+         + `<div class="sp-section-body ${cls}">`
+         +   `<div class="sp-clamp-text">${safe}</div>`
+         +   toggle
+         + `</div>`
+         + `</div>`;
+  }
+
+  function wireClampToggles(root){
+    root.querySelectorAll('.sp-clamp-toggle').forEach(btn => {
+      btn.addEventListener('click', e => {
+        const block = e.currentTarget.closest('.sp-clamp');
+        if(!block) return;
+        const expanded = block.classList.toggle('expanded');
+        e.currentTarget.textContent = expanded ? 'ver menos' : 'ver mais';
+      });
+    });
+  }
+
+  function openPanel(d, tags){
+    const typeLabel = el('sp-type-label');
+    const body = el('sp-body');
+    const tagHtml = (d.tags||[]).map(t => {
+      const tag = tags[t];
+      return tag ? `<span class="sp-tag" style="border-color:${tag.cor};color:${tag.cor}">${escHtml(tag.label)}</span>` : '';
+    }).join('');
+    const tagsBlock = tagHtml ? `<div class="sp-tags">${tagHtml}</div>` : '';
+
+    if(d.type==='perfil'){
+      typeLabel.textContent = 'Perfil';
+      const social = socialUrlFor(d.handle, d.platform);
+      const photo = d.photo ? `<img class="sp-photo-banner" src="${escHtml(d.photo)}" alt="${escHtml(d.label||'')}" onerror="this.classList.add('hidden')">` : '';
+      const fullname = (d.nome_completo && d.nome_completo !== d.label)
+                        ? `<div class="sp-fullname">${escHtml(d.nome_completo)}</div>` : '';
+      const handleLine = `<div class="sp-handle">`
+                       + (d.handle
+                            ? (social
+                                ? `<a href="${escHtml(social)}" target="_blank" rel="noopener">@${escHtml(d.handle)}</a>`
+                                : '@'+escHtml(d.handle))
+                            : '')
+                       + (d.handle ? ' · ' : '')
+                       + escHtml(platformLabel(d.platform))
+                       + `</div>`;
+      const descSection = clampBlock('Descrição', d.descricao);
+      const metaRows = [];
+      if(d.capturado_em) metaRows.push(['Capturado', escHtml(fmtDate(d.capturado_em))]);
+      if(d.url_perfil)   metaRows.push(['Fonte', `<a href="${escHtml(d.url_perfil)}" target="_blank" rel="noopener nofollow">↗ link original</a>`]);
+      const metaSection = metaRows.length
+        ? `<div class="sp-section"><div class="sp-section-label">Metadados</div>`
+          + `<dl class="sp-meta">`
+          + metaRows.map(([k,v]) => `<dt>${k}</dt><dd>${v}</dd>`).join('')
+          + `</dl></div>`
+        : '';
+
+      body.innerHTML = photo
+        + `<div class="sp-inner">`
+        +   `<div class="sp-id">${escHtml(d.id)}</div>`
+        +   `<div class="sp-name">${escHtml(d.label||'')}</div>`
+        +   fullname
+        +   handleLine
+        +   tagsBlock
+        + `</div>`
+        + descSection
+        + metaSection
+        + `<div class="sp-actions">`
+        +   `<a class="sp-link" href="${escHtml(d.url)}" target="_blank" rel="noopener">ver registro completo →</a>`
+        + `</div>`;
+    } else if(d.type==='conteudo'){
+      typeLabel.textContent = 'Conteúdo';
+      const autorSocial = socialUrlFor(d.autor_handle, d.platform);
+      const autorBlock = d.autor_id
+        ? `<div class="sp-handle">por `
+          + (autorSocial
+              ? `<a href="${escHtml(autorSocial)}" target="_blank" rel="noopener">${escHtml(d.autor_label||('@'+d.autor_handle))}</a>`
+              : escHtml(d.autor_label||('@'+(d.autor_handle||'')) ))
+          + (d.autor_handle && d.autor_label ? ` <span style="opacity:.7">@${escHtml(d.autor_handle)}</span>` : '')
+          + ` · ${escHtml(platformLabel(d.platform))}`
+          + `</div>`
+        : `<div class="sp-handle">${escHtml(platformLabel(d.platform))}</div>`;
+
+      const descSection = clampBlock('Descrição', d.descricao);
+      const transcSection = clampBlock('Transcrição', d.transcricao);
+
+      const metaRows = [];
+      if(d.capturado_em)    metaRows.push(['Capturado', escHtml(fmtDate(d.capturado_em))]);
+      if(d.contexto_label)  metaRows.push(['Contexto', escHtml(d.contexto_label) + (d.contexto_handle?` <span style="opacity:.7">@${escHtml(d.contexto_handle)}</span>`:'')]);
+      if(d.url_origem)      metaRows.push(['Fonte', `<a href="${escHtml(d.url_origem)}" target="_blank" rel="noopener nofollow">↗ link original</a>`]);
+      const metaSection = metaRows.length
+        ? `<div class="sp-section"><div class="sp-section-label">Metadados</div>`
+          + `<dl class="sp-meta">`
+          + metaRows.map(([k,v]) => `<dt>${k}</dt><dd>${v}</dd>`).join('')
+          + `</dl></div>`
+        : '';
+
+      body.innerHTML = `<div class="sp-inner">`
+        +   `<div class="sp-id">${escHtml(d.id)}</div>`
+        +   `<div class="sp-name">${escHtml(d.label||'')}</div>`
+        +   autorBlock
+        +   tagsBlock
+        + `</div>`
+        + descSection
+        + transcSection
+        + metaSection
+        + `<div class="sp-actions">`
+        +   `<a class="sp-link" href="${escHtml(d.url)}" target="_blank" rel="noopener">ver registro completo →</a>`
+        + `</div>`;
+    }
+    wireClampToggles(body);
+    el('side-panel').classList.add('open');
+  }
+
+  // ── Selection (highlight/filter unified) ───────────────────────────────
+  let currentHoverIndex = null;
+  let currentFilterIndices = null;
+
+  function updateSelection(){
+    if(currentHoverIndex !== null){
+      const neighbors = adjEdges[currentHoverIndex].map(e => e.target);
+      const hoverSet = new Set([currentHoverIndex, ...neighbors]);
+      if(currentFilterIndices !== null && currentFilterIndices.length > 0){
+        // Union: keep all filter matches visible, add hover neighbourhood on top
+        for(const i of currentFilterIndices) hoverSet.add(i);
+      }
+      cosmos.selectPointsByIndices(Array.from(hoverSet));
+    } else if(currentFilterIndices !== null && currentFilterIndices.length > 0){
+      cosmos.selectPointsByIndices(currentFilterIndices);
+    } else {
+      cosmos.unselectPoints();
+    }
+  }
+
+  // ── Highlighting ────────────────────────────────────────────────────────
+  function setHighlight(idx){
+    currentHoverIndex = (idx !== null && idx !== undefined) ? idx : null;
+    updateSelection();
+  }
+
+  // ── Filtering ───────────────────────────────────────────────────────────
+  function applyFilters(){
+    const q = currentQuery.toLowerCase();
+    const hasTagF = activeFilters.size > 0;
+
+    if(!q && !hasTagF){
+      currentFilterIndices = null;
+    } else {
+      const matching = [];
+      for(let i=0; i<N; i++){
+        const d = nodeAttrs[i];
+        let vis = true;
+        if(q) vis = (d.label||'').toLowerCase().includes(q) || (d.id||'').toLowerCase().includes(q) || (d.handle||'').toLowerCase().includes(q);
+        if(vis && hasTagF) vis = (d.tags||[]).some(t => activeFilters.has(t));
+        if(vis) matching.push(i);
+      }
+      currentFilterIndices = matching;
+    }
+    updateSelection();
+  }
+
+  logStep('arrays', `built: N=${N} M=${M} leaves=${leaves.size} hubs=${hubLeafCount.size}`);
+  el('loading').textContent = `a renderizar ${N} nós…`;
+
+  // ── Default simulation parameters ────────────────────────────────────────
+  const SIM_BUILTIN = {"simulationRepulsion": 7.2, "simulationGravity": 0.2, "simulationCenter": 0.31, "simulationLinkSpring": 0.02, "simulationLinkDistance": 630, "simulationFriction": 0.99, "simulationDecay": 10000, "simulationCluster": 0.26, "linkWidthScale": 0.9, "weightInteractionBoost": 0.8, "weightMaxBoost": 13, "maxNodeSize": 142, "sizeProfileMult": 1, "sizeContentMult": 4.1, "weightAuthoredMult": 0.8, "weightContextMult": 1.5, "weightFollowMult": 0.2, "weightFollowExponent": 1.2};
+  const SIM_DEFAULTS = {
+    spaceSize: data.spaceSize || 8192,
+    simulationRepulsion: SIM_BUILTIN.simulationRepulsion ?? 1.0,
+    simulationGravity: SIM_BUILTIN.simulationGravity ?? 0,
+    simulationCenter: SIM_BUILTIN.simulationCenter ?? 0.03,
+    simulationLinkSpring: SIM_BUILTIN.simulationLinkSpring ?? 0.03,
+    simulationLinkDistance: SIM_BUILTIN.simulationLinkDistance ?? 200,
+    simulationFriction: SIM_BUILTIN.simulationFriction ?? 0.85,
+    simulationDecay: SIM_BUILTIN.simulationDecay ?? 800,
+    simulationCluster: SIM_BUILTIN.simulationCluster ?? 0.5,
+    linkWidthScale: SIM_BUILTIN.linkWidthScale ?? 1.0,
+    weightInteractionBoost: SIM_BUILTIN.weightInteractionBoost ?? 0.8,
+    weightMaxBoost: SIM_BUILTIN.weightMaxBoost ?? 7,
+    weightAuthoredMult: SIM_BUILTIN.weightAuthoredMult ?? 0.8,
+    weightContextMult: SIM_BUILTIN.weightContextMult ?? 1.5,
+    weightFollowMult: SIM_BUILTIN.weightFollowMult ?? 1.5,
+    weightFollowExponent: SIM_BUILTIN.weightFollowExponent ?? 1.0,
+    sizeProfileMult: SIM_BUILTIN.sizeProfileMult ?? 1.0,
+    sizeContentMult: SIM_BUILTIN.sizeContentMult ?? 2.5,
+    maxNodeSize: SIM_BUILTIN.maxNodeSize ?? 200,
+  };
+
+  // ── Simulation pause toggle state (declared before cosmos so restartSim is available during init)
+  // Starts paused on every device: graph loads from baked positions, user opts in via toggle.
+  let simPaused = true;
+  function restartSim(force){
+    if(simPaused && !force) return;
+    // Desktop only — mobile fp16 drift makes sim pointless (see fileshare/mobile-drift-report.md)
+    // start(1) resets alpha to fresh; restart() alone may resume into already-decayed alpha and not move.
+    if(window.innerWidth > 768) cosmos.start(1);
+  }
+
+  // ── cosmos Graph ──────────────────────────────────────────────────────────
+  logStep('cosmos', `creating Graph with spaceSize=${SIM_DEFAULTS.spaceSize}...`);
+  let cosmos;
+  try {
+  cosmos = new Graph(container, {
+    spaceSize: SIM_DEFAULTS.spaceSize,
+    backgroundColor: '#0e0e0f',
+    simulationRepulsion: SIM_DEFAULTS.simulationRepulsion,
+    simulationGravity: SIM_DEFAULTS.simulationGravity,
+    simulationCenter: SIM_DEFAULTS.simulationCenter,
+    simulationLinkSpring: SIM_DEFAULTS.simulationLinkSpring,
+    simulationLinkDistance: SIM_DEFAULTS.simulationLinkDistance,
+    simulationFriction: SIM_DEFAULTS.simulationFriction,
+    simulationDecay: SIM_DEFAULTS.simulationDecay,
+    simulationCluster: SIM_DEFAULTS.simulationCluster,
+    enableDrag: true,
+    enableZoom: true,
+    // Init true on desktop so the simulation GPU pipeline (velocityFbo, etc.) is built —
+    // cosmos.gl skips pipeline creation when this is false at init, and start()/restart()
+    // afterwards become no-ops. We pause() immediately after init to freeze the layout.
+    // Mobile stays false (no pipeline → no fp16 drift; see fileshare/mobile-drift-report.md).
+    enableSimulation: window.innerWidth > 768,
+    scalePointsOnZoom: true,
+    scaleLinksOnZoom: true,                              // edges thin out when zoomed out, sharpen when zoomed in
+    linkWidthScale: SIM_DEFAULTS.linkWidthScale,         // global edge width multiplier (live-adjustable via Largura slider)
+    curvedLinks: false,
+    renderHoveredPointRing: true,
+    hoveredPointRingColor: '#ffffff',
+    fitViewOnInit: false,           // manual framing below via fitViewByPointIndices
+    fitViewPadding: 0.2,
+    pixelRatio: Math.min(window.devicePixelRatio || 2, 2),
+    renderLinks: true,
+    pointGreyoutOpacity: 0.08,
+    linkGreyoutOpacity: 0.05,
+
+    onPointMouseOver: (idx) => {
+      const d = nodeAttrs[idx];
+      const lc = hubLeafCount.get(idx)||0;
+      tooltip.innerHTML = '';
+      const l1 = document.createElement('div');
+      l1.textContent = d.label||d.id;
+      tooltip.appendChild(l1);
+      if(d.type==='perfil' && d.handle){
+        const l2 = document.createElement('div');
+        l2.textContent = '@' + d.handle + ' · ' + d.platform;
+        l2.style.cssText = 'font-size:9px;color:#7a7570;margin-top:3px;letter-spacing:0.06em;';
+        tooltip.appendChild(l2);
+      }
+      if(lc >= 15){
+        const l3 = document.createElement('div');
+        l3.textContent = lc + ' seguidores';
+        l3.style.cssText = 'font-size:9px;color:#7a7570;margin-top:2px;letter-spacing:0.06em;';
+        tooltip.appendChild(l3);
+      }
+      tooltip.style.display = 'block';
+      container.style.cursor = 'pointer';
+      setHighlight(idx);
+    },
+    onPointMouseOut: () => {
+      if(hasDragged) return;  // don't clear highlight during drag
+      tooltip.style.display = 'none';
+      container.style.cursor = '';
+      setHighlight(null);
+    },
+    onLinkMouseOver: (linkIdx) => {
+      if(linkIdx !== undefined && linkIdx < linkTypes.length){
+        const label = linkTypes[linkIdx].label;
+        if(label){ edgeTooltip.textContent = label; edgeTooltip.style.display = 'block'; }
+      }
+    },
+    onLinkMouseOut: () => { edgeTooltip.style.display = 'none'; },
+
+    onPointClick: (idx) => {
+      if(hasMoved) return;
+      const now = Date.now();
+
+      // Double-click: same node within 350ms → no-op (zoom replaces focus)
+      if(lastClickIdx === idx && (now - lastClickTime) < 350){
+        if(singleClickTimer){ clearTimeout(singleClickTimer); singleClickTimer = null; }
+        lastClickIdx = null;
+        lastClickTime = 0;
+        return;
+      }
+
+      lastClickIdx = idx;
+      lastClickTime = now;
+
+      // Single-click: open panel
+      if(singleClickTimer) clearTimeout(singleClickTimer);
+      singleClickTimer = setTimeout(() => {
+        singleClickTimer = null;
+        openPanel(nodeAttrs[idx], tags);
+      }, 250);
+    },
+    onClick: (idx) => {
+      if(idx === undefined){
+        if(singleClickTimer){ clearTimeout(singleClickTimer); singleClickTimer = null; }
+        closePanel();
+        if(bgClickTimer){
+          clearTimeout(bgClickTimer);
+          bgClickTimer = null;
+          cosmos.setConfig({
+            enableDrag: true, enableZoom: true,
+            pointGreyoutOpacity: 0.08, linkGreyoutOpacity: 0.05,
+            fitViewByPointIndices: undefined,
+          });
+          return;
+        }
+        bgClickTimer = setTimeout(() => { bgClickTimer = null; }, 300);
+      }
+    },
+    onDragStart: (_event) => {
+      // Note: cosmos.gl passes the d3-drag *event* here, NOT a point index.
+      // The original code's `setHighlight(idx)` call was silently crashing
+      // updateSelection() because it stored the event object in
+      // currentHoverIndex; d3-drag's dispatch swallowed the error.
+      // We use currentHoverIndex (set by the prior onPointMouseOver) as the
+      // real dragged-point index.
+      hasDragged = true;
+      const dragIdx = currentHoverIndex;
+      if(window.innerWidth > 768){
+        // Pin the dragged point so the physics step skips it; the drag
+        // override (dragPointCommand) still snaps it to the cursor. Without
+        // this, gravity displaces the node every frame between physics and
+        // the drag override, leaving a stable offset for the whole drag.
+        if(Number.isInteger(dragIdx)) cosmos.setPinnedPoints([dragIdx]);
+        restartSim();
+      }
+    },
+    onDragEnd: () => {
+      tooltip.style.display = 'none';
+      container.style.cursor = '';
+      setHighlight(null);
+      if(window.innerWidth > 768) cosmos.setPinnedPoints([]);
+      setTimeout(() => { hasDragged = false; }, 150);
+    },
+
+    onSimulationEnd: () => {
+      if(!db) return;
+      const positions = cosmos.getPointPositions();
+      const pos = {};
+      for(let i=0; i<N; i++) pos[nodeIds[i]] = {x: positions[i*2], y: positions[i*2+1]};
+      savePositions(db, CACHE_KEY, pos);
+    },
+
+  });
+
+  } catch(e) {
+    logStep('cosmos-ctor', `Graph constructor failed: ${e.message}`);
+    el('loading').textContent = 'erro: ' + (e?.message||String(e));
+    throw e;
+  }
+
+  logStep('cosmos-ready', 'awaiting ready...');
+  try {
+    await cosmos.ready;
+    logStep('cosmos-ready', 'ready resolved');
+  } catch(e) {
+    logStep('cosmos-ready', `ready failed: ${e.message}`);
+    el('loading').textContent = 'erro: ' + (e?.message||String(e));
+    throw e;
+  }
+
+  // Freeze immediately — pipeline is built (so play later will work), but no iterations yet.
+  if(window.innerWidth > 768) cosmos.pause();
+
+  logStep('cosmos-data', `setting ${N} points, ${M} links...`);
+  try {
+    cosmos.setPointPositions(pointPositions);
+    cosmos.setPointColors(pointColors);
+    // Scale nodes + links down proportionally to viewport width (desktop ~1400px ref)
+    const mobileScale = window.innerWidth <= 768 ? Math.min(1, window.innerWidth / 1200) : 1;
+    if(mobileScale < 1){
+      for(let i = 0; i < N; i++) pointSizes[i] *= mobileScale;
+      for(let j = 0; j < M; j++) linkWidths[j] *= mobileScale;
+    }
+    cosmos.setPointSizes(pointSizes);
+    cosmos.setPointShapes(pointShapes);
+    cosmos.setLinks(linkPairsFA);
+    cosmos.setLinkColors(linkColors);
+    cosmos.setLinkWidths(linkWidths);
+    cosmos.setLinkStrength(linkStrength);
+    cosmos.setPointClusters(pointClusters);
+    cosmos.setClusterPositions(clusterPositions);
+    cosmos.setPointClusterStrength(pointClusterStrength);
+    logStep('cosmos-data', `data set complete (K=${K} clusters)`);
+  } catch(e) {
+    logStep('cosmos-data', `setting data failed: ${e.message}`);
+    el('loading').textContent = 'erro: ' + (e?.message||String(e));
+    throw e;
+  }
+
+  logStep('cosmos-render', 'calling render + fitView...');
+  try {
+    cosmos.render();
+    // Frame on profile nodes (perfis) regardless of device — content nodes are sparse.
+    const profileIndices = [];
+    for(let i = 0; i < N; i++){
+      if(nodeAttrs[i].type === 'perfil') profileIndices.push(i);
+    }
+    if(profileIndices.length > 0){
+      const padding = window.innerWidth > 768 ? 0.2 : 0.15;
+      cosmos.fitViewByPointIndices(profileIndices, 0, padding);
+    }
+    logStep('cosmos-render', 'render + fit OK (sim paused)');
+  } catch(e) {
+    logStep('cosmos-render', `render/start failed: ${e.message}`);
+    el('loading').textContent = 'erro: ' + (e?.message||String(e));
+    throw e;
+  }
+
+  container.addEventListener('mousemove', e => {
+    tooltip.style.left = (e.clientX+14)+'px';
+    tooltip.style.top = (e.clientY-8)+'px';
+    edgeTooltip.style.left = (e.clientX+14)+'px';
+    edgeTooltip.style.top = (e.clientY-8)+'px';
+  });
+
+  // ── Buttons / search ────────────────────────────────────────────────────
+  document.querySelector('.sp-close').addEventListener('click', closePanel);
+  const searchResults = el('search-results');
+  function renderSearchResults(q){
+    searchResults.innerHTML = '';
+    if(!q || q.length < 2){ searchResults.classList.remove('open'); return; }
+    const matching = [];
+    for(let i = 0; i < N; i++){
+      const d = nodeAttrs[i];
+      const lq = q.toLowerCase();
+      if((d.label||'').toLowerCase().includes(lq) ||
+         (d.id||'').toLowerCase().includes(lq) ||
+         (d.handle||'').toLowerCase().includes(lq)){
+        matching.push({idx: i, label: d.label||d.id, handle: d.handle||'', id: d.id, type: d.type});
+        if(matching.length >= 15) break;
+      }
+    }
+    if(!matching.length){ searchResults.classList.remove('open'); return; }
+    matching.forEach(m => {
+      const item = document.createElement('div'); item.className = 'sr-item';
+      const typeCls = m.type === 'perfil' ? 'sr-type-p' : 'sr-type-c';
+      item.innerHTML = `<span class="sr-type ${typeCls}">${m.type==='perfil'?'P':'C'}</span>`
+        + `<span class="sr-name">${m.label}</span>`
+        + (m.handle ? `<span class="sr-handle">@${m.handle}</span>` : '')
+        + `<span class="sr-id">${m.id}</span>`;
+      item.addEventListener('click', () => {
+        cosmos.zoomToPointByIndex(m.idx, 400, 1.5);
+        openPanel(nodeAttrs[m.idx], tags);
+        searchResults.classList.remove('open');
+      });
+      searchResults.appendChild(item);
+    });
+    searchResults.classList.add('open');
+  }
+  el('search-input').addEventListener('input', () => {
+    currentQuery = el('search-input').value.trim();
+    applyFilters();
+    renderSearchResults(currentQuery);
+  });
+  // Close dropdown on outside click
+  document.addEventListener('click', (e) => {
+    if(!e.target.closest('.search-wrap')) searchResults.classList.remove('open');
+  });
+  el('search-input').addEventListener('keydown', (e) => {
+    if(e.key==='Enter' && currentQuery){
+      const matching = [];
+      for(let i=0; i<N; i++){
+        const d = nodeAttrs[i];
+        if((d.label||'').toLowerCase().includes(currentQuery) ||
+           (d.id||'').toLowerCase().includes(currentQuery) ||
+           (d.handle||'').toLowerCase().includes(currentQuery)){
+          matching.push(i);
+        }
+      }
+      if(matching.length) cosmos.setConfig({
+        enableDrag: true, enableZoom: true,
+        pointGreyoutOpacity: 0.08, linkGreyoutOpacity: 0.05,
+        fitViewByPointIndices: matching,
+      });
+    }
+  });
+
+  // ── Weight recomputation (live-adjustable node sizing) ──────────────────
+  let weightParams = {
+    weightInteractionBoost: SIM_DEFAULTS.weightInteractionBoost,
+    weightMaxBoost: SIM_DEFAULTS.weightMaxBoost,
+    weightAuthoredMult: SIM_DEFAULTS.weightAuthoredMult,
+    weightContextMult: SIM_DEFAULTS.weightContextMult,
+    weightFollowMult: SIM_DEFAULTS.weightFollowMult,
+    weightFollowExponent: SIM_DEFAULTS.weightFollowExponent,
+    sizeProfileMult: SIM_DEFAULTS.sizeProfileMult,
+    sizeContentMult: SIM_DEFAULTS.sizeContentMult,
+    maxNodeSize: SIM_DEFAULTS.maxNodeSize,
+  };
+
+  function recomputeWeights(p){
+    weightParams = p;
+    const cic = data.contentInteractionCounts || {};
+    // Recompute content weights
+    const cw = {};
+    for(let i = 0; i < N; i++){
+      const n = nodeAttrs[i];
+      if(n.type === 'conteudo'){
+        const w = 1 + Math.min((n.interactionCount || 0) * p.weightInteractionBoost, p.weightMaxBoost);
+        cw[n.id] = w;
+        n.weight = w;
+      }
+    }
+    // Recompute profile weights
+    for(let i = 0; i < N; i++){
+      const n = nodeAttrs[i];
+      if(n.type !== 'perfil') continue;
+      let w = 0;
+      for(const cid of (n.authoredContentIds || [])) w += (cw[cid] || 1) * p.weightAuthoredMult;
+      for(const cid of (n.contextContentIds || [])) w += (cw[cid] || 1) * p.weightContextMult;
+      w += Math.pow(Math.max(0, n.followCount || 0), p.weightFollowExponent) * p.weightFollowMult;
+      n.weight = Math.max(1, w);
+    }
+    rebuildPointSizes();
+  }
+
+  function rebuildPointSizes(){
+    const mobileScale = window.innerWidth <= 768 ? Math.min(1, window.innerWidth / 1200) : 1;
+    const profileMult = weightParams.sizeProfileMult ?? 1.0;
+    const contentMult = weightParams.sizeContentMult ?? 1.0;
+    for(let i = 0; i < N; i++){
+      const d = nodeAttrs[i];
+      if(leaves.has(i)){
+        pointSizes[i] = 2.5 * profileMult * (mobileScale < 1 ? mobileScale : 1);
+      } else {
+        let sz = nodeSize(d) * 1.3;
+        const lc = hubLeafCount.get(i) || 0;
+        if(lc >= 15){
+          sz += Math.min(Math.sqrt(lc) * 2.2, 40);
+        } else {
+          const ofc = outFollowCount[i];
+          if(ofc >= 2) sz *= 1 + Math.min(ofc - 1, 9) * 0.3;
+        }
+        const typeMult = d.type === 'conteudo' ? contentMult : profileMult;
+        sz *= typeMult;
+        pointSizes[i] = Math.min(sz, weightParams.maxNodeSize) * (mobileScale < 1 ? mobileScale : 1);
+      }
+    }
+    cosmos.setPointSizes(pointSizes);
+    cosmos.render();
+  }
+
+  // ── Simulation sliders ──────────────────────────────────────────────────
+  const simParams = [
+    {key:'simulationRepulsion',   label:'Repulsão',   min:0, max:10,  step:0.1,  def:SIM_DEFAULTS.simulationRepulsion},
+    {key:'simulationGravity',     label:'Centro',    min:0, max:2,   step:0.01, def:SIM_DEFAULTS.simulationGravity},
+    {key:'simulationCenter',      label:'Gravidade', min:0, max:0.5, step:0.01, def:SIM_DEFAULTS.simulationCenter},
+    {key:'simulationLinkSpring',  label:'Mola',       min:0, max:0.5, step:0.01, def:SIM_DEFAULTS.simulationLinkSpring},
+    {key:'simulationLinkDistance',label:'Distância',  min:10,max:800,step:10,   def:SIM_DEFAULTS.simulationLinkDistance},
+    {key:'simulationFriction',    label:'Fricção',    min:0.01,max:0.99,step:0.01,def:SIM_DEFAULTS.simulationFriction, invert:true},
+    {key:'simulationDecay',       label:'Decaimento', min:50,max:10000,step:50, def:SIM_DEFAULTS.simulationDecay},
+    {key:'simulationCluster',     label:'Cluster',    min:0, max:1,   step:0.01, def:SIM_DEFAULTS.simulationCluster},
+    {key:'linkWidthScale',        label:'Largura',    min:0.1,max:2.0,step:0.05, def:SIM_DEFAULTS.linkWidthScale},
+  ];
+
+  const sliderContainer = document.getElementById('sim-sliders');
+  simParams.forEach(p => {
+    const row = document.createElement('div'); row.className = 'sim-row';
+    const label = document.createElement('span'); label.className = 'sim-label'; label.textContent = p.label;
+    const input = document.createElement('input');
+    input.type = 'range'; input.min = p.min; input.max = p.max; input.step = p.step;
+    const sliderVal = p.invert ? (1.0 - p.def) : p.def;
+    input.value = sliderVal;
+    input.dataset.key = p.key;
+    if(p.invert) input.dataset.invert = '1';
+    const val = document.createElement('span'); val.className = 'sim-val'; val.textContent = parseFloat(input.value).toFixed(p.step < 1 ? 2 : 0);
+    input.addEventListener('input', () => {
+      val.textContent = parseFloat(input.value).toFixed(p.step < 1 ? 2 : 0);
+      const apiVal = p.invert ? 1.0 - parseFloat(input.value) : parseFloat(input.value);
+      cosmos.setConfig({[p.key]: apiVal});
+      if(window.innerWidth > 768) restartSim();
+    });
+    row.appendChild(label); row.appendChild(input); row.appendChild(val);
+    sliderContainer.appendChild(row);
+  });
+
+  // ── Weight sliders ──────────────────────────────────────────────────────
+  const weightLabel = document.createElement('div');
+  weightLabel.style.cssText = 'font-family:var(--mono);font-size:9px;letter-spacing:0.15em;text-transform:uppercase;color:var(--text-muted);padding:8px 0 4px;margin-top:4px;border-top:1px solid var(--border);';
+  weightLabel.textContent = 'Pesos';
+  sliderContainer.appendChild(weightLabel);
+
+  const weightParamsList = [
+    {key:'weightInteractionBoost', label:'Peso/Interação',  min:0, max:10, step:0.1, def:SIM_DEFAULTS.weightInteractionBoost},
+    {key:'weightMaxBoost',        label:'Teto Interação',   min:0, max:100,step:1,   def:SIM_DEFAULTS.weightMaxBoost},
+    {key:'maxNodeSize',           label:'Teto Visual',      min:5, max:200,step:1,   def:SIM_DEFAULTS.maxNodeSize ?? 200},
+    {key:'sizeProfileMult',       label:'Tam. Perfil',      min:0.2,max:5, step:0.1, def:SIM_DEFAULTS.sizeProfileMult ?? 1.0},
+    {key:'sizeContentMult',       label:'Tam. Conteúdo',    min:0.2,max:8, step:0.1, def:SIM_DEFAULTS.sizeContentMult ?? 2.5},
+    {key:'weightAuthoredMult',    label:'Autoria',          min:0, max:10, step:0.1, def:SIM_DEFAULTS.weightAuthoredMult},
+    {key:'weightContextMult',     label:'Contexto',         min:0, max:10, step:0.1, def:SIM_DEFAULTS.weightContextMult},
+    {key:'weightFollowMult',      label:'Seguimento',       min:0, max:10, step:0.1, def:SIM_DEFAULTS.weightFollowMult},
+    {key:'weightFollowExponent',  label:'Exp. Seguimento',  min:0.5,max:3, step:0.1, def:SIM_DEFAULTS.weightFollowExponent},
+  ];
+  weightParamsList.forEach(p => {
+    const row = document.createElement('div'); row.className = 'sim-row';
+    const label = document.createElement('span'); label.className = 'sim-label'; label.textContent = p.label;
+    const input = document.createElement('input');
+    input.type = 'range'; input.min = p.min; input.max = p.max; input.step = p.step; input.value = p.def;
+    input.dataset.key = p.key;
+    input.dataset.weight = '1';
+    const val = document.createElement('span'); val.className = 'sim-val'; val.textContent = parseFloat(input.value).toFixed(p.step < 1 ? 2 : 0);
+    input.addEventListener('input', () => {
+      val.textContent = parseFloat(input.value).toFixed(p.step < 1 ? 2 : 0);
+      weightParams[p.key] = parseFloat(input.value);
+      recomputeWeights(weightParams);
+    });
+    row.appendChild(label); row.appendChild(input); row.appendChild(val);
+    sliderContainer.appendChild(row);
+  });
+
+  const resetBtn = document.createElement('button'); resetBtn.className = 'sim-reset'; resetBtn.textContent = 'repor defaults';
+  resetBtn.addEventListener('click', () => {
+    simParams.forEach(p => {
+      cosmos.setConfig({[p.key]: p.def});
+    });
+    // Reset weight sliders
+    weightParamsList.forEach(p => {
+      weightParams[p.key] = p.def;
+    });
+    recomputeWeights(weightParams);
+    if(window.innerWidth > 768) restartSim();
+    const rows = sliderContainer.querySelectorAll('.sim-row');
+    rows.forEach((row, i) => {
+      const input = row.querySelector('input');
+      const allParams = [...simParams, ...weightParamsList];
+      if(i < allParams.length){
+        const param = allParams[i];
+        const sliderVal = param.invert ? (1.0 - param.def) : param.def;
+        input.value = sliderVal;
+        row.querySelector('.sim-val').textContent = parseFloat(sliderVal).toFixed(param.step < 1 ? 2 : 0);
+      }
+    });
+  });
+  sliderContainer.appendChild(resetBtn);
+
+  // Show admin-only controls when the backend is reachable (not on the
+  // static GitHub Pages deployment, regardless of hostname / Tailscale IP).
+  fetch('/api/ping', {method:'GET'}).then(r => r.ok && r.json()).then(d => {
+    if(!(d && d.ok)) return;
+
+    const saveBtn = document.createElement('button');
+    saveBtn.className = 'sim-reset';
+    saveBtn.textContent = 'gravar defaults';
+    saveBtn.title = 'Save current slider values as build-time defaults for the public site';
+    saveBtn.style.marginLeft = '6px';
+    saveBtn.addEventListener('click', async () => {
+      const values = {};
+      const allSliderParams = [...simParams, ...weightParamsList];
+      allSliderParams.forEach(p => {
+        const row = sliderContainer.querySelector(`[data-key="${p.key}"]`);
+        if(row){
+          const sliderVal = parseFloat(row.value);
+          values[p.key] = p.invert ? 1.0 - sliderVal : sliderVal;
+        }
+      });
+      try {
+        const r = await fetch('/api/sim-defaults', {
+          method:'POST',
+          headers:{'Content-Type':'application/json'},
+          body: JSON.stringify(values)
+        });
+        const d = await r.json();
+        if(d.ok){
+          saveBtn.textContent = '✓ gravado';
+          setTimeout(() => { saveBtn.textContent = 'gravar defaults'; }, 2000);
+        }
+      } catch(e){ /* ignore */ }
+    });
+    sliderContainer.appendChild(saveBtn);
+
+    // Export settled positions for mobile bake
+    const exportBtn = document.createElement('button');
+    exportBtn.className = 'sim-reset';
+    exportBtn.textContent = 'exportar posições';
+    exportBtn.title = 'Save current node positions as settled layout for mobile (disables simulation on phones)';
+    exportBtn.style.marginLeft = '6px';
+    exportBtn.addEventListener('click', async () => {
+      const raw = cosmos.getPointPositions();
+      const positions = {};
+      for(let i = 0; i < N; i++) {
+        positions[nodeIds[i]] = {x: raw[i*2], y: raw[i*2+1]};
+      }
+      try {
+        const r = await fetch('/api/settled-positions', {
+          method:'POST',
+          headers:{'Content-Type':'application/json'},
+          body: JSON.stringify({positions})
+        });
+        const d = await r.json();
+        if(d.ok){
+          exportBtn.textContent = '✓ exportado';
+          setTimeout(() => { exportBtn.textContent = 'exportar posições'; }, 2000);
+        }
+      } catch(e){ /* ignore */ }
+    });
+    sliderContainer.appendChild(exportBtn);
+  }).catch(() => {});
+
+  document.getElementById('sim-toggle').addEventListener('click', function(){
+    this.classList.toggle('open');
+    document.getElementById('sim-panel').classList.toggle('open');
+  });
+
+  // ── Pause toggle button ──────────────────────────────────────────────────
+  const pauseToggle = document.getElementById('pause-toggle');
+  if(pauseToggle){
+    // Reflect initial paused state in the UI (simPaused starts true)
+    pauseToggle.classList.add('paused');
+    pauseToggle.querySelector('.pt-icon').textContent = '▶';
+    pauseToggle.querySelector('.pt-label').textContent = 'Retomar';
+
+    pauseToggle.addEventListener('click', () => {
+      simPaused = !simPaused;
+      if(simPaused){
+        cosmos.pause();
+        pauseToggle.classList.add('paused');
+        pauseToggle.querySelector('.pt-icon').textContent = '▶';
+        pauseToggle.querySelector('.pt-label').textContent = 'Retomar';
+      } else {
+        pauseToggle.classList.remove('paused');
+        pauseToggle.querySelector('.pt-icon').textContent = '⏸';
+        pauseToggle.querySelector('.pt-label').textContent = 'Pausar';
+        restartSim(true);
+      }
+    });
+  }
+
+  // ── Play hint (fades out on first user interaction) ─────────────────────
+  const playHint = document.getElementById('play-hint');
+  if(playHint){
+    let dismissed = false;
+    const dismissHint = () => {
+      if(dismissed) return;
+      dismissed = true;
+      playHint.classList.add('hidden');
+    };
+    if(pauseToggle) pauseToggle.addEventListener('click', dismissHint);
+    container.addEventListener('pointerdown', dismissHint, {once:true});
+    container.addEventListener('wheel', dismissHint, {once:true, passive:true});
+    // Auto-fade after 12 seconds even without interaction
+    setTimeout(dismissHint, 12000);
+  }
+
+  // ── Mobile menu toggle ─────────────────────────────────────────────────
+  const menuToggle = document.getElementById('menu-toggle');
+  const sidebarEl = document.querySelector('.sidebar');
+  if(menuToggle){
+    menuToggle.addEventListener('click', () => {
+      const collapsed = sidebarEl.classList.toggle('collapsed');
+      menuToggle.textContent = collapsed ? '+' : '−';
+    });
+  }
+
+  recomputeWeights(weightParams);
+  el('loading').style.display = 'none';
+}
+
+main().catch(err => { console.error(err); el('loading').textContent = 'erro: '+(err?.message||String(err)); });
+</script>
+<script>
+// Show floating admin + build buttons only when the backend is reachable.
+fetch('/api/ping', {method:'GET'}).then(r => r.ok && r.json()).then(d => {
+  if(!(d && d.ok)) return;
+
+  const wrap=document.createElement('div');
+  wrap.style.cssText='position:fixed;bottom:20px;right:20px;z-index:9999;display:flex;flex-direction:column;align-items:flex-end;gap:6px;';
+  const adminLink=document.createElement('a');
+  adminLink.href='/admin';adminLink.textContent='⚙ admin';
+  adminLink.style.cssText='background:var(--surface);border:1px solid var(--border2);color:var(--text-muted);font-family:\'JetBrains Mono\',monospace;font-size:10px;letter-spacing:0.1em;text-transform:uppercase;padding:9px 16px;border-radius:3px;cursor:pointer;transition:all 0.15s;text-decoration:none;';
+  adminLink.onmouseover=()=>{adminLink.style.color='var(--text)';adminLink.style.borderColor='var(--text-muted)';};
+  adminLink.onmouseout=()=>{adminLink.style.color='var(--text-muted)';adminLink.style.borderColor='var(--border2)';};
+  wrap.appendChild(adminLink);
+  const btn=document.createElement('button');
+  btn.textContent='↺ build';
+  btn.style.cssText='background:var(--red-dim);border:1px solid var(--red);color:#fff;font-family:\'JetBrains Mono\',monospace;font-size:10px;letter-spacing:0.1em;text-transform:uppercase;padding:9px 16px;border-radius:3px;cursor:pointer;transition:all 0.15s;';
+  btn.onmouseover=()=>{if(!btn._busy)btn.style.background='var(--red)';};
+  btn.onmouseout=()=>{if(!btn._busy)btn.style.background='var(--red-dim)';};
+  btn.onclick=async()=>{
+    if(btn._reload){location.reload();return;}
+    if(btn._busy)return;
+    btn._busy=true;btn.textContent='↺ building…';btn.style.opacity='0.65';
+    try{
+      const d=await fetch('/api/rebuild',{method:'POST'}).then(r=>r.json());
+      if(d.ok){btn.textContent='✓ done — click to reload';btn._reload=true;}
+      else{btn.textContent='⚠ error';setTimeout(()=>{btn.textContent='↺ build';btn._busy=false;},2500);}
+    }catch(e){btn.textContent='⚠ error';setTimeout(()=>{btn.textContent='↺ build';btn._busy=false;},2500);}
+    btn.style.opacity='1';
+  };
+  wrap.appendChild(btn);
+  const layoutBtn=document.createElement('button');
+  layoutBtn.textContent='↺ layout';
+  layoutBtn.title='Clear cached positions and re-run layout';
+  layoutBtn.style.cssText='background:var(--surface);border:1px solid var(--border2);color:var(--text-muted);font-family:\'JetBrains Mono\',monospace;font-size:10px;letter-spacing:0.1em;text-transform:uppercase;padding:9px 16px;border-radius:3px;cursor:pointer;transition:all 0.15s;';
+  layoutBtn.onmouseover=()=>{layoutBtn.style.color='var(--text)';layoutBtn.style.borderColor='var(--text-muted)';};
+  layoutBtn.onmouseout=()=>{layoutBtn.style.color='var(--text-muted)';layoutBtn.style.borderColor='var(--border2)';};
+  layoutBtn.onclick=async()=>{
+    const req=indexedDB.open('falas-graph',1);
+    req.onsuccess=()=>{
+      const db=req.result;
+      const tx=db.transaction('positions','readwrite');
+      tx.objectStore('positions').clear();
+      tx.oncomplete=()=>location.reload();
+    };
+    req.onerror=()=>location.reload();
+  };
+  wrap.appendChild(layoutBtn);
+  document.body.appendChild(wrap);
+}).catch(() => {});
+</script>
+
+</body>
+</html>
