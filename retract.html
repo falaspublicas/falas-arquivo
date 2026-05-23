@@ -214,37 +214,87 @@ const DISCORD_WEBHOOK='https://discordapp.com/api/webhooks/1501796010714992732/P
   const hidden = document.getElementById('r-perfil-id');
   const selected = document.getElementById('r-perfil-selected');
   if(!input||!ac) return;
+
+  let _perfisIndex = null, _loadingIndex = false;
+
+  async function loadIndex(){
+    if(_perfisIndex) return _perfisIndex;
+    if(_loadingIndex){
+      let waited=0;
+      while(_loadingIndex && waited<500){await new Promise(r=>setTimeout(r,50));waited+=50;}
+      if(_perfisIndex) return _perfisIndex;
+    }
+    _loadingIndex = true;
+    try{
+      const r = await fetch('/perfis-index.json');
+      const arr = await r.json();
+      const byId = {};
+      arr.forEach(p => { byId[p.id] = p; });
+      _perfisIndex = {arr, byId};
+      return _perfisIndex;
+    }catch(e){_loadingIndex=false;return null;}
+    finally{_loadingIndex=false;}
+  }
+
+  function renderResults(results){
+    ac.innerHTML = '';
+    if(!results.length){ ac.style.display = 'none'; return; }
+    results.forEach(p => {
+      const item = document.createElement('div');
+      item.className = 'retract-ac-item';
+      item.innerHTML = '<span class="rac-id">'+p.id+'</span>'
+        + '<span class="rac-name">'+(p.nome_da_conta||'')+'</span>'
+        + (p.usuario ? '<span class="rac-handle">@'+p.usuario+'</span>' : '');
+      item.addEventListener('click', () => {
+        hidden.value = p.id;
+        input.value = '';
+        selected.innerHTML = '✓ <strong>'+p.nome_da_conta+'</strong>'
+          + (p.usuario ? ' @'+p.usuario : '') + ' ('+p.id+')'
+          + ' — este é o registo que será retratado';
+        selected.style.display = 'block';
+        ac.style.display = 'none';
+        applyEligibility(p.id);
+      });
+      ac.appendChild(item);
+    });
+    ac.style.display = 'block';
+  }
+
   let debounce;
   input.addEventListener('input', () => {
     hidden.value = ''; selected.style.display = 'none';
     clearTimeout(debounce);
-    const q = input.value.trim();
+    const q = input.value.trim().toLowerCase();
     if(q.length < 1){ ac.style.display = 'none'; return; }
     debounce = setTimeout(async () => {
+      // Try local API first (fast when running on dev server).
       try{
-        const results = await fetch(API+'/api/perfis/search?q='+encodeURIComponent(q)).then(r=>r.json());
-        ac.innerHTML = '';
-        if(!results.length){ ac.style.display = 'none'; return; }
-        results.forEach(p => {
-          const item = document.createElement('div');
-          item.className = 'retract-ac-item';
-          item.innerHTML = '<span class="rac-id">'+p.id+'</span>'
-            + '<span class="rac-name">'+(p.nome_da_conta||'')+'</span>'
-            + (p.usuario ? '<span class="rac-handle">@'+p.usuario+'</span>' : '');
-          item.addEventListener('click', () => {
-            hidden.value = p.id;
-            input.value = '';
-            selected.innerHTML = '✓ <strong>'+p.nome_da_conta+'</strong>'
-              + (p.usuario ? ' @'+p.usuario : '') + ' ('+p.id+')'
-              + ' — este é o registo que será retratado';
-            selected.style.display = 'block';
-            ac.style.display = 'none';
-            applyEligibility(p.id);
-          });
-          ac.appendChild(item);
-        });
-        ac.style.display = 'block';
-      }catch(e){ ac.style.display = 'none'; }
+        const r = await fetch(API+'/api/perfis/search?q='+encodeURIComponent(q));
+        const results = await r.json();
+        if(results.length){
+          renderResults(results.map(p=>({
+            id:p.id, nome_da_conta:p.nome_da_conta||'', usuario:p.usuario||'',
+          })));
+          return;
+        }
+      }catch(e){/* fall through to static index */}
+
+      // Fallback: client-side search over perfis-index.json.
+      const idx = await loadIndex();
+      if(!idx){ ac.style.display = 'none'; return; }
+      const matches = [];
+      const max = 30;
+      for(const p of idx.arr){
+        if((p.n.toLowerCase().includes(q) ||
+            p.u.toLowerCase().includes(q) ||
+            p.id.toLowerCase().includes(q))){
+          matches.push(p);
+          if(matches.length >= max) break;
+        }
+      }
+      renderResults(matches.map(p=>({
+        id:p.id, nome_da_conta:p.n||'', usuario:p.u||'',
+      })));
     }, 180);
   });
   document.addEventListener('click', e => {
@@ -525,7 +575,8 @@ async function generateRetraction(){
       document.getElementById('r-tracking-id-fail').textContent=trackId;
       document.getElementById('r-encoded').value=encoded;
     }
-    btn.disabled=false;st('','');
+    // Stay disabled — single-submission form, no reset needed.
+    btn.disabled=true; st('','');
     document.getElementById('result-box').scrollIntoView({behavior:'smooth'});
   }catch(e){st(e.message,'err');btn.disabled=false;}
 }

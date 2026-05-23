@@ -429,7 +429,9 @@ async function submitForm(){
       document.getElementById('tracking-id-fail').textContent=trackId;
       document.getElementById('encoded-string').value=encoded;
     }
-    btn.disabled=false; st('','');
+    // Stay disabled — user must click "+ submeter outro" or "finalizar"
+    // to clear the form and re-enable. Prevents double-submit spam.
+    st('','');
   }catch(e){st(e.message,'err');btn.disabled=false;}
 }
 function st(m,t){const e=document.getElementById('s-status');e.textContent=m;e.className='status'+(t?' '+t:'');}
