@@ -392,11 +392,11 @@ html,body{width:100%;height:100%;overflow:hidden;background:var(--bg);color:var(
 
 </div><!-- /layout -->
 
-<script src="https://cdn.jsdelivr.net/npm/@cosmos.gl/graph@2.6.4/dist/index.min.js"></script>
+<script src="/assets/cosmos.gl.v2.6.4.js"></script>
 <script>
 if(!window.Cosmos || !window.Cosmos.Graph){
-  document.getElementById('loading').textContent = 'erro: cosmos.gl CDN failed to load';
-  throw new Error('cosmos.gl CDN failed to load');
+  document.getElementById('loading').textContent = 'erro: cosmos.gl failed to load';
+  throw new Error('cosmos.gl failed to load');
 }
 const Graph = window.Cosmos.Graph;
 
@@ -1066,7 +1066,7 @@ async function main(){
   el('loading').textContent = `a renderizar ${N} nós…`;
 
   // ── Default simulation parameters ────────────────────────────────────────
-  const SIM_BUILTIN = {"simulationRepulsion": 7.2, "simulationGravity": 0.2, "simulationCenter": 0.31, "simulationLinkSpring": 0.02, "simulationLinkDistance": 630, "simulationFriction": 0.99, "simulationDecay": 10000, "simulationCluster": 0.26, "linkWidthScale": 0.9, "weightInteractionBoost": 0.8, "weightMaxBoost": 13, "maxNodeSize": 142, "sizeProfileMult": 1, "sizeContentMult": 4.1, "weightAuthoredMult": 0.8, "weightContextMult": 1.5, "weightFollowMult": 0.2, "weightFollowExponent": 1.2};
+  const SIM_BUILTIN = {"simulationRepulsion": 9, "simulationGravity": 0.2, "simulationCenter": 0.2, "simulationLinkSpring": 0, "simulationLinkDistance": 630, "simulationFriction": 0.99, "simulationDecay": 10000, "simulationCluster": 0.4, "linkWidthScale": 0.9, "weightInteractionBoost": 0.8, "weightMaxBoost": 13, "maxNodeSize": 142, "sizeProfileMult": 1, "sizeContentMult": 4.1, "weightAuthoredMult": 0.8, "weightContextMult": 1.5, "weightFollowMult": 0.2, "weightFollowExponent": 1.2};
   const SIM_DEFAULTS = {
     spaceSize: data.spaceSize || 8192,
     simulationRepulsion: SIM_BUILTIN.simulationRepulsion ?? 1.0,
